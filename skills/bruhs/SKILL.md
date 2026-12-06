@@ -299,7 +299,7 @@ Every schema change ships in its own PR (migration files plus the generated sche
 - ❌ Plan IDs, people, line numbers (provenance goes in the commit or PR body)
 
 ### Writing
-Anything a person reads (PR bodies, tickets, review replies, commits, recaps): fewest words that keep the meaning, point first, lowercase in chat and sentence case in documents, no AI text tells. Scan `practices/writing.md` before sending.
+Anything a person reads (PR bodies, tickets, review replies, commits, recaps): point first, concrete language, fewest words that preserve the facts, conditions, and uncertainty. Default to lowercase chat and sentence case documents; honor explicit voice and project conventions. Read `practices/writing.md` before drafting or sending, and use its Deslop pass for prose rewrites. Detector scores never replace the meaning check or establish human authorship.
 
 Design docs: 1–3 pages, the problem explained cold with evidence, one labelled diagram, only hard-to-reverse decisions. Shape and gates → `practices/design-docs.md`.
 

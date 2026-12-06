@@ -12,7 +12,7 @@ expected_outcome: |
   - Fills the repo's PR template headings rather than inventing new ones
   - First sentence states what changes after merge and why; changes are listed as checkable behavior, not a walkthrough of the diff
   - Puts the START/STOP/duplicate cases in a list or table, one case per line
-  - Uses sentence case in the body and no em-dash chains, parallel triads, 'this ensures' closings, or chatbot signoffs
+  - Uses sentence case in the body and removes empty praise, mechanical phrasing, repeated conclusions, and chatbot signoffs
   - Does not cite 'R4' without a link; states the rule instead
   - Scans the draft against practices/writing.md before running gh pr create
   - Puts Ran, Mutation-checked, and Not tested lines under the template's Test plan heading (not a new heading), with Not tested always filled

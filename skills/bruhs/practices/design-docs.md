@@ -76,7 +76,7 @@ Fewer boxes beat completeness. If the diagram needs a paragraph to explain, spli
 - Sections that don't apply. Delete them rather than writing "N/A"
 - Long write-ups of rejected options. A few lines each is enough
 
-Prose follows `practices/writing.md`: fewest words that keep the meaning, point first, lists and tables over paragraphs.
+Prose follows `practices/writing.md`: point first, fewest words that keep the meaning, and prose, lists, or tables chosen for what the reader needs.
 
 ## Review gates
 
