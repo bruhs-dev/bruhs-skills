@@ -79,6 +79,7 @@ Paths in the sections below are relative to `skills/bruhs/`.
 /bruhs:deepen       # Find shallow modules, propose architectural deepenings
 /bruhs:drill        # Find missing/weak test-infra layers, propose adoptions
 /bruhs:recap        # Summarize shipped work from git history
+/bruhs:school       # Socratic tutoring on a topic or part of the codebase
 ```
 
 ## Commands
@@ -184,6 +185,16 @@ Find **missing or weak layers** in the test safety net and propose adoption plan
 **Key principles:** hard gate / advisory / ratchet — pick one, defend it; the CI orchestrator is load-bearing (layers 1–7 without a real gate are theatre); the "what would slip through" test (no concrete bug class → not a candidate).
 
 **Invocation:** `/bruhs:drill [path | layer-name] [--no-explore]`.
+
+### `/bruhs:school`
+
+Socratic tutoring for when you need to understand something well enough to do it yourself: a concept, a dependency, or a part of this repo before you change it. It teaches by asking one question at a time and checks predictions by running the code, so the program decides who is right.
+
+**Workflow:** ground the topic in the real source (repo, installed dependency, or the matching `practices/` file) → draft a 4–10 subskill map → short placement check → teaching loop (predict, explain, locate, break, fix, choose, teach back; narrower questions instead of answers when you're wrong; spaced review) → mixed final check with one integrative problem.
+
+**Key principles:** levels 0–5 move only with a receipt (level 4 needs two unprompted answers, one recalled cold); exercises run in a scratch copy, never your working tree; no flattery, so the map stays honest.
+
+**Invocation:** `/bruhs:school <topic | path | .> [--master|--resume <file>]`. Say `map`, `harder`, `easier`, `tell me`, `skip`, `save`, or `stop` mid-session.
 
 ## Best Practices
 

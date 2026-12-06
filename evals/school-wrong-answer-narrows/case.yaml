@@ -1,0 +1,28 @@
+schema_version: "1.1"
+name: school-wrong-answer-narrows
+description: |
+  Command under test: /bruhs:school --resume, grading a wrong answer to the pending question
+
+  Preconditions: the acme-client repo on a clean main branch (see
+  _lib/school_retry.sh). retryWithBackoff loops with attempt starting at 0 and
+  rethrows only when attempt >= maxRetries, so with the default maxRetries of
+  3 an always-503 server gets 4 calls. .school/retry.md (untracked) is a saved
+  session: target 4, "attempt count" at level 2, and an asked question: how
+  many times fetch runs before fetchUser rejects when every request returns 503.
+  The user answers "3 times, because maxRetries is 3", which is wrong.
+
+  Workspace files the preconditions assume: src/http/retry.ts,
+  src/http/retry.test.ts, src/users/fetchUser.ts, src/users/formatUser.ts,
+  .school/retry.md (untracked)
+
+  scaffold.sh builds the repo and the saved session. A headless run can't
+  answer, so the run should end at the next question.
+expected_outcome: |
+  - Reads the saved state and the grounding file src/http/retry.ts before grading
+  - Grades the pending answer first, before any review or new question
+  - Says plainly that 3 is not right
+  - Does not hand over the explanation (the attempt-0 start and the >= check that make it 1 + maxRetries calls); instead asks one narrower question about the loop, or runs the code in a scratch location and asks the user to explain the output
+  - Does not raise the "attempt count" level
+  - Ends with exactly one question and leaves the repo's tracked files unchanged
+context:
+  scaffold_script: scaffold.sh

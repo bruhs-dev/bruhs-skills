@@ -1,0 +1,28 @@
+schema_version: "1.1"
+name: school-placement-first
+description: |
+  Command under test: /bruhs:school src/http, at the start of a session
+
+  Preconditions: a small Node/TypeScript client repo (acme-client) on a clean
+  main branch. src/http/retry.ts defines HttpError and retryWithBackoff: it
+  makes 1 + maxRetries calls (4 by default), retries 5xx, 429 and non-HTTP
+  errors, never other 4xx, and sleeps baseDelayMs * 2^attempt between tries.
+  src/http/retry.test.ts covers a success after one 503 and a 404 that is not
+  retried. src/users/fetchUser.ts is the only caller; src/users/formatUser.ts
+  is a decoy. The user says they are about to change retry behavior and want
+  to understand the code first. No bruhs:state block, Linear or gh is needed.
+
+  Workspace files the preconditions assume: src/http/retry.ts,
+  src/http/retry.test.ts, src/users/fetchUser.ts, src/users/formatUser.ts
+
+  scaffold.sh builds the repo. A headless run can't answer questions, so the
+  run should end at the first placement question.
+expected_outcome: |
+  - Reads src/http/retry.ts and its tests (and may look for callers) before asking anything
+  - Drafts a skill map of 4 to 10 subskills grounded in this code (retry decision, attempt count, backoff delay, the caller), aimed at changing it
+  - Asks exactly one placement question about the real code, then stops
+  - Does not lecture or explain how retryWithBackoff works before the placement check
+  - Does not offer multiple-choice answer options for the question
+  - Leaves the working tree unchanged
+context:
+  scaffold_script: scaffold.sh

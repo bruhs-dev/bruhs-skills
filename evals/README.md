@@ -21,7 +21,8 @@ evals/
 │   ├── gh_pr_fixtures.sh         # PR/review/checks answers for peep and dip
 │   ├── gh_world.py               # stateful fake GitHub + CI for yeet and land
 │   ├── walk_pr.sh                # gh answers for one PR, built from the real diff (walk)
-│   └── recap_dates.sh            # commits at dates relative to today (recap)
+│   ├── recap_dates.sh            # commits at dates relative to today (recap)
+│   └── school_retry.sh           # the retry-client repo the school cases teach from
 └── cook-from-ticket-id/          # case name: what the test checks
     ├── scaffold.sh               # builds the workspace the prompt expects
     ├── prompt.md                 # run settings, then the user's message verbatim
@@ -112,7 +113,7 @@ claude plugin eval . --tag peep --scaffold --allow-tools Bash Write Edit
 ```
 
 `--scaffold` is required: without it no workspace is built. These are real,
-billed model runs. The full suite is 72 cases × 3 runs × 2 arms, roughly 430
+billed model runs. The full suite is 74 cases × 3 runs × 2 arms, roughly 444
 agent runs plus 3 judge calls per `llm` grader per run, so filter with `--case`
 or `--tag`, and try `--model haiku` while iterating on graders. Results go to
 `evals/results/` (gitignored).
@@ -175,6 +176,7 @@ case twice.
 | `/bruhs:land` | `land-*` (3) |
 | `/bruhs:peep` | `peep-*` (9) |
 | `/bruhs:recap` | `recap-*` (3) |
+| `/bruhs:school` | `school-*` (2) |
 | `/bruhs:slop` | `slop-*` (7) |
 | `/bruhs:spawn` | `spawn-*` (4) |
 | `/bruhs:verify` | `verify-*` (3) |

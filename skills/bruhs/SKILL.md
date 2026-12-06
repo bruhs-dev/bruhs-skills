@@ -1,12 +1,12 @@
 ---
 name: bruhs
-description: End-to-end development lifecycle for AI coding agents — scaffold projects, plan and build features, create Linear tickets, open and review PRs, clean up after merge, audit codebases, and improve UI polish/motion quality (with a live browser pass across widths, touch, and throttled 3G). Works with any agent that reads CLAUDE.md or AGENTS.md. Use when starting a project, implementing a feature, shipping code, addressing PR reviews, merging, auditing code quality, designing or reviewing UI polish, or reviewing animations.
+description: End-to-end development lifecycle for AI coding agents — scaffold projects, plan and build features, create Linear tickets, open and review PRs, clean up after merge, audit codebases, improve UI polish/motion quality (with a live browser pass across widths, touch, and throttled 3G), and tutor you Socratically on a topic or codebase. Works with any agent that reads CLAUDE.md or AGENTS.md. Use when starting a project, implementing a feature, shipping code, addressing PR reviews, merging, auditing code quality, designing or reviewing UI polish, reviewing animations, or learning a topic or module.
 ---
 
 # bruhs
 
 ## Index
-|commands|spawn,claim,cook,verify,yeet,walk,land,peep,dip,slop,doodle,deepen,drill,recap
+|commands|spawn,claim,cook,verify,yeet,walk,land,peep,dip,slop,doodle,deepen,drill,recap,school
 |practices|engineering-principles,type-driven-design,architecture-deepening,testing-infrastructure,source-ground-truth,_common,writing,design-docs,pr-review,typescript-react,typescript-hono,python,python-fastapi,effect-ts,effect-*,rust,rust-*,ui-design,design-engineering
 |config|CLAUDE.md + AGENTS.md (`bruhs:state` and `bruhs:rules` blocks)
 |paths|relative to this file's folder, `<SKILL_DIR>`: `commands/`, `practices/`, `scripts/`, `references/`
@@ -27,6 +27,7 @@ description: End-to-end development lifecycle for AI coding agents — scaffold 
 |deepen|Find shallow modules, propose architectural deepenings (explore → candidates → grill)|commands/deepen.md
 |drill|Find missing/weak test-infra layers, propose adoptions (explore → candidates → grill)|commands/drill.md
 |recap|Status update from git log over a time window (bugfix/tech-debt/net-new)|commands/recap.md
+|school|Socratic tutoring on a topic or part of the codebase (skill map, receipts, final check)|commands/school.md
 
 ## Lifecycle Map
 
@@ -57,6 +58,7 @@ Out-of-band, any time:
 - `slop` — deep codebase audit
 - `doodle` / `deepen` / `drill` — structural / test-infra investigation
 - `recap` — status update for standup or retro
+- `school` — learn a topic or module before you change it
 
 ## Invocation
 - `/bruhs` → Interactive menu (asks which command to run)
@@ -71,6 +73,7 @@ Out-of-band, any time:
 - `/bruhs:deepen [path | module-name] [--no-explore]` → Find shallow modules, propose deepenings
 - `/bruhs:drill [path | layer-name] [--no-explore]` → Find missing/weak test-infra layers, propose adoptions
 - `/bruhs:recap [window] [--all-authors|--linear|--branch <name>]` → Status update from git log
+- `/bruhs:school <topic | path | .> [--master|--resume <file>]` → Socratic tutoring, grounded in the real source
 
 ---
 
@@ -381,6 +384,7 @@ Each command's full workflow lives in its own file. Read the specific file when 
 | deepen | `commands/deepen.md` |
 | drill  | `commands/drill.md` |
 | recap  | `commands/recap.md` |
+| school | `commands/school.md` |
 
 ---
 
@@ -388,14 +392,14 @@ Each command's full workflow lives in its own file. Read the specific file when 
 
 When `/bruhs` is invoked without arguments, ask the user which command to run, wait, and route to the selected command's file. Don't pick one yourself, even when the working tree suggests one. `slop` is intentionally excluded from the menu — invoke directly with `/bruhs:slop`.
 
-The 13 menu commands, in four groups:
+The 14 menu commands, in four groups:
 
 | Group | Commands |
 |---|---|
 | Start or build | spawn, claim, cook, verify |
 | Ship a PR | yeet, walk, land, peep |
 | After merge | dip, recap |
-| Investigate | doodle, deepen, drill |
+| Investigate | doodle, deepen, drill, school |
 
 A question holds at most 4 options, so ask in two steps. First the group, with each option's description naming its commands:
 
@@ -409,7 +413,7 @@ AskUserQuestion({
       { label: "Start or build", description: "spawn a project, claim an existing repo, cook a feature, verify a claim" },
       { label: "Ship a PR", description: "yeet staged work into a PR, walk reviewers through it, land it through CI, peep at review comments" },
       { label: "After merge", description: "dip back to the base branch, recap what you shipped" },
-      { label: "Investigate", description: "doodle a diagram, deepen shallow modules, drill into test-suite gaps" },
+      { label: "Investigate", description: "doodle a diagram, deepen shallow modules, drill into test-suite gaps, school yourself on a topic or module" },
     ]
   }]
 })
@@ -417,7 +421,7 @@ AskUserQuestion({
 
 Then the command within that group: one option per command, labelled with its name and described by its line in the Commands Quick Reference.
 
-Without a structured question tool, skip the first step: list all 13 in one message under the four group headings, numbered, each with its one-line description, and ask which one to run.
+Without a structured question tool, skip the first step: list all 14 in one message under the four group headings, numbered, each with its one-line description, and ask which one to run.
 
 ---
 
