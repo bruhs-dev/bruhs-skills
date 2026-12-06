@@ -201,7 +201,7 @@ Socratic tutoring for when you need to understand something well enough to do it
 
 ### `/bruhs:swipe`
 
-Turn a visual reference (a website, image, video, app, or this repo's own UI) into a live canvas of its taste in real code: palette, fonts, type scale, the signature moment, key elements with their states, and one piece applying the taste to something the source never had. Agents building UI later read the canvas instead of guessing from adjectives. Adapted from ibelick's [`extract-taste`](https://github.com/ibelick/skills/tree/main/skills/extract-taste) (MIT); its measuring tool and canvas runtime ship in `scripts/taste/`.
+Turn a visual reference (a website, image, video, app, or this repo's own UI) into a live canvas of its taste in real code: palette, fonts, type scale, the signature moment, key elements with their states, and one piece applying the taste to something the source never had. Agents building UI later read the canvas instead of guessing from adjectives. Its measuring tool and canvas runtime ship in `scripts/taste/`.
 
 **Workflow:** measure with `scripts/taste/measure.mjs` (screenshots, hover states, a digest of what renders, pixel grids and colour picks) → 4–12 role-named values and 3–6 numbered rules → 6–14 pieces (Palette, Fonts, Type scale, Signature, Application required) → `measure.mjs check` gate → 1:1 comparison against the source → report and the prompt to build with it.
 

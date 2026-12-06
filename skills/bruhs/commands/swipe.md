@@ -8,7 +8,7 @@ A designer's swipe file keeps references to learn from. This command builds one 
 
 The taste is the target. The work stays theirs: no logos, names, photos, icons, copy or font files leave the source.
 
-Adapted from [ibelick/skills `extract-taste`](https://github.com/ibelick/skills/tree/main/skills/extract-taste) (MIT). Its measuring tool and canvas runtime ship unmodified in `scripts/taste/`; this file is the bruhs workflow around them.
+The measuring tool and canvas runtime live in `scripts/taste/`; this file is the workflow around them.
 
 ## Contents
 
@@ -208,12 +208,12 @@ If two canvases exist and the work doesn't say which, ask.
 
 ## The Canvas
 
-`canvas.js` is the runtime from ibelick's create-canvas: names above pieces (click to copy), move handles (drag or arrows), pan by dragging empty space, Space-drag, middle-drag or two-finger scroll; zoom with ⌘/Ctrl-scroll, pinch, `+` `−`; `1` fits, `0` resets. Layout is saved per page in `localStorage`; pieces, names and sizes always come from the file. `?solo=<id>` shows one piece alone. No theme switch: each piece carries the source's theme.
+`canvas.js` is the canvas runtime: names above pieces (click to copy), move handles (drag or arrows), pan by dragging empty space, Space-drag, middle-drag or two-finger scroll; zoom with ⌘/Ctrl-scroll, pinch, `+` `−`; `1` fits, `0` resets. Layout is saved per page in `localStorage`; pieces, names and sizes always come from the file. `?solo=<id>` shows one piece alone. No theme switch: each piece carries the source's theme.
 
 The canvas around the pieces is light grey. For a dark source, set in `<head>`:
 `--canvas: #141414; --canvas-ink: #8a8a8a; --canvas-ink-strong: #ededed; --canvas-panel: rgba(28,28,28,.92); --canvas-line: rgba(255,255,255,.1)`.
 
-Never edit `canvas.js` in an output folder. To update the runtime, replace `scripts/taste/` from upstream and note the commit in `scripts/README.md`.
+Never edit `canvas.js` in an output folder.
 
 ---
 

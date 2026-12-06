@@ -228,13 +228,11 @@ Chromium or ffmpeg missing, `4` a step failed (the error names the step, saves
 `failed-step-N.png` and prints the page's accessibility snapshot) or the render
 failed.
 
-### `taste/` (vendored)
+### `taste/`
 
-The measuring tool and canvas runtime behind `/bruhs:swipe`, from
-[ibelick/skills](https://github.com/ibelick/skills/tree/main/skills/extract-taste)
-at commit `aa3806d9817883d1c9d7a0a31d14d22d2da06571` (2026-12-04), MIT
-(`taste/LICENSE`). The files are unmodified so upstream fixes apply as a plain
-copy; bruhs-specific behaviour lives in `commands/swipe.md`.
+The measuring tool and canvas runtime behind `/bruhs:swipe`. Keep these files
+unmodified (license in `taste/LICENSE`); bruhs-specific behaviour lives in
+`commands/swipe.md`.
 
     node <SKILL_DIR>/scripts/taste/measure.mjs site  <url> <dir>        # shots, hover states, style digest
     node <SKILL_DIR>/scripts/taste/measure.mjs image <file> <dir>       # palette with shares + pixel grid
@@ -249,10 +247,6 @@ copy; bruhs-specific behaviour lives in `commands/swipe.md`.
 
 Exit codes: `check` exits `1` when the canvas has problems to fix, `0` when clean;
 every subcommand exits `1` on a usage or browser error.
-
-To update: copy `skills/extract-taste/{measure.mjs,canvas/}` from upstream over
-`taste/`, run `check` against the template (it should report only placeholder and
-example problems), and update the commit above.
 
 ## Notes
 
