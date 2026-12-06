@@ -163,6 +163,8 @@ Deep codebase audit — acts as a nitpicky senior engineer. Priority hierarchy:
 
 **Invocation:** `/bruhs:slop [path] [--fix|--report]`. Severity levels: `relaxed` / `balanced` / `nitpicky` (default) / `brutal`.
 
+For a prose target, such as `/bruhs:slop docs/release-notes.md --fix`, it tightens wording while preserving facts, conditions, uncertainty, and voice. `--report` suggests changes without editing. The shared writing practice includes a deslop pass and before/after examples. AI detector results require actual scans; no writing rule guarantees a Pangram pass.
+
 ### `/bruhs:deepen`
 
 Find **shallow modules** — modules whose interface is nearly as complex as their implementation — and propose **deepening opportunities** that hide more behaviour behind smaller interfaces. Structural audit, distinct from `/bruhs:slop`'s line-level lens. Adapted from Matt Pocock's `improve-codebase-architecture` skill (Ousterhout + Feathers lineage).

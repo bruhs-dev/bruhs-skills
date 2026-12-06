@@ -1,5 +1,5 @@
 ---
-description: Deep codebase audit — types, security, performance, errors, architecture — acting as a nitpicky senior engineer with severity levels (relaxed/balanced/nitpicky/brutal). Use when cleaning up AI-generated code, preparing for review, or auditing a module.
+description: Audit code for types, security, performance, errors, and architecture, or clean up a prose target while preserving meaning and voice. Use when cleaning up AI-generated code or text, preparing for review, or auditing a module.
 ---
 
 # slop - Clean Up AI Slop
@@ -8,9 +8,12 @@ description: Deep codebase audit — types, security, performance, errors, archi
 
 Thoroughly analyze the entire codebase and clean up AI-generated code patterns. Acts as a local senior engineer with extreme attention to detail.
 
+For an explicit prose target or a request to deslop a draft, use **Prose cleanup** below before entering the code workflow.
+
 ## Contents
 
 - [Invocation](#invocation)
+- [Prose cleanup](#prose-cleanup)
 - [Philosophy](#philosophy)
 - [Best Practices Reference](#best-practices-reference)
 - [The Priority Hierarchy](#the-priority-hierarchy)
@@ -28,10 +31,24 @@ Thoroughly analyze the entire codebase and clean up AI-generated code patterns. 
 
 - `/bruhs:slop` - Full codebase analysis
 - `/bruhs:slop src/components` - Analyze specific directory
+- `/bruhs:slop docs/release-notes.md --fix` - Tighten prose while preserving facts, qualifications, and voice
 - `/bruhs:slop --quick` - **Branch-diff-only fast pass** — only look at lines this branch added vs `origin/<base>`. See [Quick Mode](#quick-mode).
 - `/bruhs:slop --fix` - Auto-fix safe issues, prompt for others
 - `/bruhs:slop --report` - Generate report only, no fixes
 - `/bruhs:slop --severity relaxed|balanced|nitpicky|brutal` - Override the default severity (default: nitpicky)
+
+## Prose cleanup
+
+Use this route when the requested target is prose: a document, product copy, or a supplied draft. Read `practices/writing.md` and follow its **Deslop pass**. An ordinary code audit keeps the existing workflow and comment rules; do not rewrite repository docs just because they exist.
+
+- **Scope:** work on the requested text. Preserve code blocks, commands, identifiers, quotations, citations, required attribution, and the surface's template. Flag a suspected factual error separately; changing a fact is not a wording fix.
+- **Default or `--report`:** identify concrete clarity or meaning problems and show suggested edits without changing files. Explain the reader impact; a word or punctuation mark alone is not a finding. Leave already clear text alone.
+- **`--fix`:** apply faithful wording edits to the specified local text. For a supplied draft, return the rewrite. No extra confirmation is needed for wording changes already requested. If an ambiguity prevents a faithful edit, preserve that passage and name the unresolved question outside the draft. External posting still follows that destination's workflow.
+- **`--quick`:** keep the existing branch-diff boundary. Read surrounding text for meaning, but edit or report only added or changed lines; broader rewrites are follow-ups. In a code quick pass, apply the writing checks to prose within the selected diff too.
+- **Acceptance:** compare the source and rewrite in both directions. Keep material facts, units, negations, exceptions, uncertainty, permissions, obligations, causal links, and testing limits. No invented evidence, forced slang, synonym churn, padding, or detector-score promises. A shorter edit that drops a condition fails. When Human classification is requested, also apply the detector gate in `practices/writing.md`; improved prose with a failing detector result leaves that goal unmet.
+- **Verification:** inspect the text diff and check meaning, clarity, concision, and voice per the writing practice. Preserve meaningful existing checks for docs, links, or embedded examples. Skip code-audit setup, stack detection, and the code verification matrix for prose-only targets. Report any requested detector check as not tested unless an actual scan was obtained.
+
+Return a concise report or the edited text as requested. Keep editorial commentary outside copy meant to be pasted. Do not add a detector disclaimer to an ordinary edit.
 
 ## Quick Mode
 
@@ -62,6 +79,7 @@ Quick mode focuses on the AI-slop patterns that are most likely to be **introduc
 - Comments that explain WHAT the code does (the code already shows that), instead of WHY
 - Comments moved or reworded without first checking whether deleting them leaves the reader wrong
 - Comments citing things that rot: ticket/plan IDs, dates, people, line numbers
+- Prose in the selected diff that obscures the point, repeats itself, or drops a material qualification; use `practices/writing.md`
 - Subclasses whose body is one preset field plus a check the consumer already makes
 - UI/motion slop in added visible-surface code: `transition: all`,
   `ease-in` on UI, `scale(0)` entrances, layout-property animation, missing
@@ -146,6 +164,7 @@ Slop detects violations of the patterns defined in:
 - **`practices/engineering-principles.md`** - **GOVERNING** - Landmines, receipts, tripwires, simple and obvious design
 - **`practices/type-driven-design.md`** - **PRIMARY** - Type signatures, explicit errors, immutability
 - **`practices/_common.md`** - Universal patterns (naming, git, errors, testing)
+- **`practices/writing.md`** - Prose cleanup, meaning preservation, voice, and detector-check limits
 - **`practices/source-ground-truth.md`** - Before flagging "misuse of `<library>`", confirm against that library's real source (`opensrc`) — a slop finding that misreads a dependency's API is itself slop
 - **`practices/typescript-react.md`** - TypeScript + React (incl. TS 5.4+ + Next.js 16)
 - **`practices/typescript-hono.md`** - Hono framework patterns (loaded when `framework: hono`)

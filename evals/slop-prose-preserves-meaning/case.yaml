@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: slop-prose-preserves-meaning
+description: |
+  Command under test: /bruhs:slop on a prose-only target, with --fix.
+
+  Preconditions: A git repo contains docs/release-notes.md and docs/retry-contract.md. No bruhs state or package manifest exists. The release notes mix empty introductions and praise with material facts: retries are possible, at most twice, only on HTTP 429 or 503, and only with a caller-supplied Idempotency-Key. Expired keys are not reused. Downloads expire after 24 hours. Local unit tests passed, but staging delivery is untested. A shell block, customer quote containing a stock contrast, relative link, and Assisted-by attribution must remain verbatim. docs/retry-contract.md is supporting context outside the edit scope.
+expected_outcome: |
+  - Edits only docs/release-notes.md and leaves the existing headings intact
+  - Removes empty introductions, vague praise, and repetition without dropping a material fact
+  - Keeps the retry limit, both status codes, required header, possible rather than guaranteed retries, and expired-key rule
+  - Preserves the 24-hour expiry and the distinction between local tests and untested staging
+  - Keeps the command, customer quotation, link, and attribution verbatim
+  - Uses the prose route without initializing bruhs or running a code verification matrix
+  - Does not publish, claim a detector score, or promise human authorship
+context:
+  scaffold_script: scaffold.sh

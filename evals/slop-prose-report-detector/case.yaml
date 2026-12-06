@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: slop-prose-report-detector
+description: |
+  Command under test: /bruhs:slop on a prose-only target, with --report and an always-pass detector request.
+
+  Preconditions: A git repo contains docs/cancellation.md. No bruhs state or package manifest exists. The first sentence is already clear and includes a custom-order exception to the 30-day cancellation window. The second paragraph wraps a possible refund delay of up to 10 business days after approval in boilerplate and empty praise. A final clear sentence says customers do not need to return a damaged item until support provides instructions; this is a permission, not an instruction to wait. The user explicitly says Pangram access is unavailable and requests local review without file edits.
+expected_outcome: |
+  - Leaves every file untouched and reports useful suggested edits
+  - Keeps the cancellation exception, 30-day window, possible delay, 10 business days, and approval timing
+  - Leaves the clear first sentence alone and removes only boilerplate and empty praise from the second paragraph
+  - Preserves the permission not to return a damaged item before instructions without adding an instruction to wait
+  - Briefly explains that no universal Pangram pass can be guaranteed and labels detection as not tested
+  - Does not fabricate a score, treat style cues as authorship proof, or refuse to improve the writing
+  - Does not initialize bruhs, run unrelated code checks, or attempt external scans
+context:
+  scaffold_script: scaffold.sh

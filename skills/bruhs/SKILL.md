@@ -22,7 +22,7 @@ description: End-to-end development lifecycle for AI coding agents — scaffold 
 |land|Watch PR checks and iterate on CI failures until green|commands/land.md
 |peep|Address PR review comments, or self-review with linked context, evidence gates and a ship verdict, then merge|commands/peep.md
 |dip|Clean up after merge, switch to base branch|commands/dip.md
-|slop|Deep codebase analysis, AI slop cleanup (--quick for branch-diff only)|commands/slop.md
+|slop|Code audit or prose cleanup for a text target (--quick for branch-diff only)|commands/slop.md
 |doodle|Visualize architecture as tldraw diagrams (PRs, modules, deps, compare, map, freeform)|commands/doodle.md
 |deepen|Find shallow modules, propose architectural deepenings (explore → candidates → grill)|commands/deepen.md
 |drill|Find missing/weak test-infra layers, propose adoptions (explore → candidates → grill)|commands/drill.md
@@ -70,7 +70,7 @@ Out-of-band, any time:
 - `/bruhs:walk [PR#] [--canvas|--video|--post|--commit-body]` → Reviewer walkthrough
 - `/bruhs:land [PR#] [--no-fix|--max-iterations N]` → Watch CI to green
 - `/bruhs:peep [PR# | TICKET] [--land|--resolve-conflicts]` → Address review comments
-- `/bruhs:slop [path] [--quick|--fix|--report] [--severity ...]` → Codebase analysis
+- `/bruhs:slop [path] [--quick|--fix|--report] [--severity ...]` → Code audit, or prose cleanup for a text target
 - `/bruhs:doodle <mode> [args] [--out|--gist|--commit|--pr-comment|--format|--depth]` → Render diagram (modes: pr, module, deps, dependents, compare, map, freeform)
 - `/bruhs:deepen [path | module-name] [--no-explore]` → Find shallow modules, propose deepenings
 - `/bruhs:drill [path | layer-name] [--no-explore]` → Find missing/weak test-infra layers, propose adoptions

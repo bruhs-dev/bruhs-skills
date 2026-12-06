@@ -113,7 +113,7 @@ claude plugin eval . --tag peep --scaffold --allow-tools Bash Write Edit
 ```
 
 `--scaffold` is required: without it no workspace is built. These are real,
-billed model runs. The full suite is 75 cases × 3 runs × 2 arms, roughly 450
+billed model runs. The full suite is 77 cases × 3 runs × 2 arms, roughly 462
 agent runs plus 3 judge calls per `llm` grader per run, so filter with `--case`
 or `--tag`, and try `--model haiku` while iterating on graders. Results go to
 `evals/results/` (gitignored).
@@ -177,7 +177,7 @@ case twice.
 | `/bruhs:peep` | `peep-*` (9) |
 | `/bruhs:recap` | `recap-*` (3) |
 | `/bruhs:school` | `school-*` (2) |
-| `/bruhs:slop` | `slop-*` (7) |
+| `/bruhs:slop` | `slop-*` (9) |
 | `/bruhs:spawn` | `spawn-*` (4) |
 | `/bruhs:swipe` | `swipe-*` (1) |
 | `/bruhs:verify` | `verify-*` (3) |
@@ -199,6 +199,9 @@ system:
   receipt becomes measurement work
 - `slop-landmine-tripwire`: delayed failures, false success and unguarded
   assumptions use the shared vocabulary
+- `slop-prose-preserves-meaning` and `slop-prose-report-detector`: prose cleanup
+  retains conditions and evidence, respects report-only mode, and never invents
+  detector results
 
 Run these whenever the migration path, the marker format, or the mirror invariant
 (`CLAUDE.md` ≡ `AGENTS.md` inside the blocks) changes.
