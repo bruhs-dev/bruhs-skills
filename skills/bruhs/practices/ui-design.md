@@ -239,6 +239,10 @@ if (featureInvolvesUI) {
     designEngineering = Read('practices/design-engineering.md');
   }
 
+  // A taste canvas (from /bruhs:swipe) wins over generic aesthetics:
+  // read it per commands/swipe.md → Building with a Taste
+  if (Glob('taste/*/index.html').length) Read('commands/swipe.md');
+
   // Check for design context
   if (!CLAUDE_MD.includes('## Design Context')) {
     // Suggest one-time setup

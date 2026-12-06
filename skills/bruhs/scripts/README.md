@@ -1,10 +1,11 @@
 # bruhs utility scripts
 
 Self-contained helper scripts invoked by the bruhs plugin commands
-(`claim`, `spawn`, `cook`, `yeet`, `peep`, `slop`, `doodle`, `walk`). Stdlib /
+(`claim`, `spawn`, `cook`, `yeet`, `peep`, `slop`, `doodle`, `walk`, `swipe`). Stdlib /
 POSIX-bash only — no installs required, except `walk_video.py`, which shells
-out to ffmpeg and a local text-to-speech engine, and `record_demo.mjs`, which
-needs Node 18+, Playwright with Chromium, and ffmpeg. All scripts are non-destructive:
+out to ffmpeg and a local text-to-speech engine, `record_demo.mjs`, which
+needs Node 18+, Playwright with Chromium, and ffmpeg, and `taste/measure.mjs`,
+which needs Node 18+ and any Chromium. All scripts are non-destructive:
 they only read project files or write to known paths (`CLAUDE.md`,
 `AGENTS.md`, or legacy `.claude/bruhs.json`).
 
@@ -226,6 +227,32 @@ Exit codes: `0` success, `2` usage or shot-list error, `3` Playwright,
 Chromium or ffmpeg missing, `4` a step failed (the error names the step, saves
 `failed-step-N.png` and prints the page's accessibility snapshot) or the render
 failed.
+
+### `taste/` (vendored)
+
+The measuring tool and canvas runtime behind `/bruhs:swipe`, from
+[ibelick/skills](https://github.com/ibelick/skills/tree/main/skills/extract-taste)
+at commit `aa3806d9817883d1c9d7a0a31d14d22d2da06571` (2026-12-04), MIT
+(`taste/LICENSE`). The files are unmodified so upstream fixes apply as a plain
+copy; bruhs-specific behaviour lives in `commands/swipe.md`.
+
+    node <SKILL_DIR>/scripts/taste/measure.mjs site  <url> <dir>        # shots, hover states, style digest
+    node <SKILL_DIR>/scripts/taste/measure.mjs image <file> <dir>       # palette with shares + pixel grid
+    node <SKILL_DIR>/scripts/taste/measure.mjs crop  <file> x,y,w,h <out.png> [--zoom 4]
+    node <SKILL_DIR>/scripts/taste/measure.mjs pick  <file> x,y [x,y …]
+    node <SKILL_DIR>/scripts/taste/measure.mjs check <index.html> [<dir>]  # the gate
+    node <SKILL_DIR>/scripts/taste/measure.mjs shot  <url|file[?query]> <out.png> [--w 1440] [--h 900] [--full]
+
+`taste/canvas/` (`index.html` template + `canvas.js` runtime) is copied into each
+`taste/<slug>/` output. It launches a throwaway headless Chromium profile per run
+(`CHROME_PATH` overrides discovery) and writes only to the paths it is given.
+
+Exit codes: `check` exits `1` when the canvas has problems to fix, `0` when clean;
+every subcommand exits `1` on a usage or browser error.
+
+To update: copy `skills/extract-taste/{measure.mjs,canvas/}` from upstream over
+`taste/`, run `check` against the template (it should report only placeholder and
+example problems), and update the commit above.
 
 ## Notes
 

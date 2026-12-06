@@ -1097,6 +1097,8 @@ if (targetTouchesUI || diffTouchesUI || config.stack?.animation) {
   // Static findings are candidates. If the app runs, also do the Live Browser Pass
   // (ui-design.md): widths, touch emulation, throttled 3G; before/after
   // screenshot per fix (fix only with --fix; otherwise screenshot + report); summary.
+  // A taste canvas in taste/ is the spec: a broken header rule or Avoid is a finding,
+  // with the rule's line as the receipt (commands/swipe.md → Building with a Taste).
 }
 ```
 

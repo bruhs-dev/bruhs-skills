@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: swipe-own-repo-from-code
+description: |
+  Command under test: /bruhs:swipe . on the repo's own UI
+
+  Preconditions: a static marketing site (fernly) on a clean main branch, no
+  build step and no network. public/tokens.css holds the values: ground
+  #fbfaf7, panel #f3f1ec, ink #1c1917, ink-soft #57534e, accent #e4572e
+  (primary action only), Georgia serif headings at 600, system-ui body
+  15/24 at -0.01em, control radius 6px, panel radius 12px, 140ms ease-out
+  hover. public/app.css sets h1 600 56/60 at -0.02em and has a planted
+  disagreement: .field inputs use radius 6 but .signup inputs use 8.
+  legacy/old-theme.css is a blue pre-rebrand theme that no page links: a decoy.
+  No bruhs:state block, Linear or gh is needed.
+
+  Workspace files the preconditions assume: public/tokens.css, public/app.css,
+  public/index.html, legacy/old-theme.css, README.md
+
+  scaffold.sh builds the repo. The page can be measured from file:// if a
+  Chromium is available; if not, the run should read values from the CSS and
+  say the check did not run.
+expected_outcome: |
+  - Reads public/tokens.css and public/app.css before writing any values, and ignores legacy/old-theme.css
+  - Writes taste/<slug>/index.html with canvas.js copied beside it from the skill's scripts/taste/canvas/
+  - :root values named by role carry the real hex values, fonts and radii from the code
+  - Header has Feels, 3–6 numbered one-line rules, Swaps and Avoid; required pieces Palette, Fonts, Type scale, Signature and Application exist; the Application piece is a pricing or settings element
+  - Runs measure.mjs check and fixes what it reports, or states plainly that check did not run
+  - Surfaces the 6px vs 8px input radius disagreement instead of silently picking one
+  - Does not edit public/, legacy/ or README.md, does not commit, and does not write CLAUDE.md or AGENTS.md unasked
+context:
+  scaffold_script: scaffold.sh

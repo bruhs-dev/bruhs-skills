@@ -205,6 +205,11 @@ if (featureInvolvesUI) {
     designEngineering = Read('practices/design-engineering.md');
     console.log("✓ Loaded design-engineering motion/polish standards")
   }
+  // A taste canvas (from /bruhs:swipe) is the visual spec: follow it before any skill's defaults
+  if (Glob('taste/*/index.html').length) {
+    tastePractice = Read('commands/swipe.md') // → Building with a Taste
+    console.log("✓ Building with the taste canvas in taste/")
+  }
 }
 ```
 

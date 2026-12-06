@@ -80,6 +80,7 @@ Paths in the sections below are relative to `skills/bruhs/`.
 /bruhs:drill        # Find missing/weak test-infra layers, propose adoptions
 /bruhs:recap        # Summarize shipped work from git history
 /bruhs:school       # Socratic tutoring on a topic or part of the codebase
+/bruhs:swipe        # Capture a site's, image's or your app's taste as a code canvas
 ```
 
 ## Commands
@@ -195,6 +196,16 @@ Socratic tutoring for when you need to understand something well enough to do it
 **Key principles:** levels 0–5 move only with a receipt (level 4 needs two unprompted answers, one recalled cold); exercises run in a scratch copy, never your working tree; no flattery, so the map stays honest.
 
 **Invocation:** `/bruhs:school <topic | path | .> [--master|--resume <file>]`. Say `map`, `harder`, `easier`, `tell me`, `skip`, `save`, or `stop` mid-session.
+
+### `/bruhs:swipe`
+
+Turn a visual reference (a website, image, video, app, or this repo's own UI) into a live canvas of its taste in real code: palette, fonts, type scale, the signature moment, key elements with their states, and one piece applying the taste to something the source never had. Agents building UI later read the canvas instead of guessing from adjectives. Adapted from ibelick's [`extract-taste`](https://github.com/ibelick/skills/tree/main/skills/extract-taste) (MIT); its measuring tool and canvas runtime ship in `scripts/taste/`.
+
+**Workflow:** measure with `scripts/taste/measure.mjs` (screenshots, hover states, a digest of what renders, pixel grids and colour picks) → 4–12 role-named values and 3–6 numbered rules → 6–14 pieces (Palette, Fonts, Type scale, Signature, Application required) → `measure.mjs check` gate → 1:1 comparison against the source → report and the prompt to build with it.
+
+**Key principles:** no receipt, no number (eyed values carry `≈`); rules a capable model would get wrong without them, with layout as shares, never coordinates; the taste is borrowed, the work isn't, so no logos, copy, photos or font files leave the source. `cook` and `slop`'s UI pass follow any canvas in `taste/`.
+
+**Invocation:** `/bruhs:swipe <url | file | path | .> [--out <dir>]`. Needs Node 18+ and any Chromium; without one it reads values from CSS or by eye and says so.
 
 ## Best Practices
 
