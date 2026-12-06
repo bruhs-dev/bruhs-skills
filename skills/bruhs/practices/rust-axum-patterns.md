@@ -329,6 +329,7 @@ use tower_http::{
     trace::TraceLayer,
     request_id::SetRequestIdLayer,
 };
+use axum::http::{HeaderValue, Method};
 use std::time::Duration;
 
 let app = Router::new()
@@ -337,7 +338,7 @@ let app = Router::new()
     .layer(CompressionLayer::new())
     .layer(TimeoutLayer::new(settings.request_timeout))
     .layer(CorsLayer::new()
-        .allow_origin(["https://app.example.com".parse().unwrap()])
+        .allow_origin([HeaderValue::from_static("https://app.example.com")])
         .allow_methods([Method::GET, Method::POST]));
 ```
 
@@ -519,16 +520,23 @@ async fn get_user(
 
 ```rust
 async fn shutdown_signal() {
+    // If a handler can't be installed, log it and never fire. Returning would shut the server down at once.
     let ctrl_c = async {
-        tokio::signal::ctrl_c().await.expect("install SIGINT handler");
+        if let Err(err) = tokio::signal::ctrl_c().await {
+            tracing::error!(%err, "could not install SIGINT handler");
+            std::future::pending::<()>().await;
+        }
     };
 
     #[cfg(unix)]
     let terminate = async {
-        tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
-            .expect("install SIGTERM handler")
-            .recv()
-            .await;
+        match tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()) {
+            Ok(mut sigterm) => { sigterm.recv().await; }
+            Err(err) => {
+                tracing::error!(%err, "could not install SIGTERM handler");
+                std::future::pending::<()>().await;
+            }
+        }
     };
 
     tokio::select! {

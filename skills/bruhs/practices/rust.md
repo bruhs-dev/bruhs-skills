@@ -251,6 +251,45 @@ enum Job {
 }
 ```
 
+### DON'T: Boolean parameters
+
+```rust
+// ❌ What does `true, false` mean at the call site?
+sync(true, false);
+
+// ✅ A two-variant enum names the choice
+enum Mode { Full, Incremental }
+enum Verify { Yes, Skip }
+sync(Mode::Full, Verify::Skip);
+```
+
+Pedantic's `fn_params_excessive_bools` flags 3 or more. Treat even one bool argument as a smell at a public boundary.
+
+### DON'T: `as` for numeric conversions that can lose data
+
+```rust
+// ❌ Silently truncates above u32::MAX, wraps negatives
+let n = len as u32;
+
+// ✅ Fails loudly, and the caller decides what to do
+let n = u32::try_from(len).map_err(|_| Error::TooLarge(len))?;
+
+// ✅ Lossless widening: From, not `as`
+let wide = u64::from(small_u32);
+```
+
+Pedantic's `cast_possible_truncation`, `cast_sign_loss` and `cast_lossless` flag these.
+
+### DON'T: Index with untrusted input
+
+```rust
+// ❌ Panics on a bad index from a request, a file or a peer
+let item = items[req.index];
+
+// ✅ Out of range becomes an error, not a crash
+let item = items.get(req.index).ok_or(Error::NoSuchItem(req.index))?;
+```
+
 ### DO: Use stdlib invariant types
 
 ```rust
@@ -382,11 +421,9 @@ async fn read_config() -> Result<Config, Error> {
     parse(&bytes)
 }
 
-// ✅ Or move CPU-bound work off the runtime
-async fn hash(data: Vec<u8>) -> [u8; 32] {
-    tokio::task::spawn_blocking(move || expensive_hash(&data))
-        .await
-        .expect("hash task panicked")
+// ✅ Or move CPU-bound work off the runtime. A panic in the task comes back as JoinError.
+async fn hash(data: Vec<u8>) -> Result<[u8; 32], JoinError> {
+    tokio::task::spawn_blocking(move || expensive_hash(&data)).await
 }
 ```
 
@@ -402,7 +439,7 @@ async fn bad(state: Arc<Mutex<State>>) {
 // ✅ Drop the lock before awaiting
 async fn good(state: Arc<Mutex<State>>) {
     let url = {
-        let guard = state.lock().unwrap();
+        let guard = state.lock().unwrap_or_else(PoisonError::into_inner);
         guard.url.clone()
     };
     fetch_remote(&url).await;
@@ -414,6 +451,10 @@ async fn also_good(state: Arc<tokio::sync::Mutex<State>>) {
     fetch_remote(&guard.url).await;
 }
 ```
+
+A `std::sync::Mutex` is poisoned when a thread panics while holding it. `.lock().unwrap()` turns that into a second panic, and `unwrap_used` rejects it. Use `.unwrap_or_else(PoisonError::into_inner)` when the data stays valid after a half-finished update. Otherwise use `parking_lot::Mutex`, which doesn't poison.
+
+`clippy::await_holding_lock` (part of `clippy::all`) catches a guard held across `.await`.
 
 For full async patterns → `rust-async-patterns.md`
 
@@ -433,7 +474,9 @@ mod internal;       // private
 pub use api::{Client, ClientBuilder, ClientError};
 ```
 
-### DO: Use workspace lints (Rust 1.74+)
+### DO: Enforce the rules in workspace lints (Rust 1.74+)
+
+Every rule in this file that a lint can check is turned on here. A rule that exists only in prose gets broken.
 
 ```toml
 # Workspace Cargo.toml
@@ -442,10 +485,16 @@ unsafe_code = "deny"
 missing_docs = "warn"
 
 [workspace.lints.clippy]
-all = { level = "deny", priority = -1 }
-pedantic = { level = "warn", priority = -1 }
+all = { level = "deny", priority = -1 }       # includes await_holding_lock
+pedantic = { level = "warn", priority = -1 }  # includes cast_possible_truncation, cast_sign_loss, fn_params_excessive_bools
+# Restriction lints: not in any default group, so name them one by one
 unwrap_used = "deny"
-expect_used = "warn"
+expect_used = "deny"
+panic = "deny"
+dbg_macro = "deny"
+undocumented_unsafe_blocks = "deny"   # every `unsafe` block needs `// SAFETY:`
+allow_attributes = "deny"             # use #[expect], never #[allow]
+allow_attributes_without_reason = "deny"
 ```
 
 ```toml
@@ -453,6 +502,35 @@ expect_used = "warn"
 [lints]
 workspace = true
 ```
+
+```toml
+# clippy.toml at the workspace root. Without it, the unwrap/expect denies above
+# also fire inside #[cfg(test)] and `cargo clippy --all-targets` fails on tests.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+```
+
+`expect_used` stays `deny` because `-D warnings` in CI turns a `warn` into an error anyway. An `expect` whose invariant really does hold carries the reason as an attribute, so the exception can be reviewed and is checked to still be needed. See `rust-error-design.md`.
+
+### DO: Keep dependencies lean and pinned
+
+```toml
+# ❌ In a library: drags every tokio feature into every downstream build
+tokio = { version = "1", features = ["full"] }
+
+# ✅ Only what the crate uses
+tokio = { version = "1", features = ["rt", "sync", "time"] }
+serde = { version = "1", default-features = false, features = ["derive"] }
+
+# ❌ Floating git dependency: the build changes under you
+foo = { git = "https://github.com/org/foo", branch = "main" }
+
+# ✅ Pinned
+foo = { git = "https://github.com/org/foo", rev = "3f2a9c1" }
+```
+
+Binaries can use `features = ["full"]`. A library can't, because its features are forced onto every crate that depends on it. Run `cargo machete` to find dependencies nothing uses any more.
 
 ### Feature flags should be additive
 
@@ -473,8 +551,23 @@ async-std = ["dep:async-std"]
 ```shell
 cargo fmt --all
 cargo clippy --all-targets --all-features --locked -- -D warnings
-cargo test --all-features --workspace
+cargo nextest run --all-features --workspace   # or `cargo test` when nextest isn't installed
+cargo test --doc --all-features --workspace    # nextest skips doctests; libraries only
+cargo deny check                               # RustSec advisories, licenses, banned and duplicate crates
+cargo machete                                  # dependencies nothing uses
 ```
+
+If one of these tools isn't installed, say the check was skipped. Never report a check as passing when it didn't run. `cargo deny check` covers the RustSec advisory database that `cargo audit` reads, so you don't need both. Start its config with `cargo deny init`.
+
+### Tests that go past the happy path
+
+| Code | Add |
+|------|-----|
+| Every fallible function | A test for each error branch, not just `Ok` |
+| Parsers, codecs, anything that round-trips | `proptest` properties (`decode(encode(x)) == x`) |
+| Error messages, rendered output | `insta` snapshots |
+| State machines, parsers, money math | `cargo mutants` on that module: a surviving mutant is a missing assertion |
+| `unsafe`, raw pointers, custom sync primitives | `cargo +nightly miri test` on every change to them |
 
 ### Suppress lints with `#[expect]`, not `#[allow]`
 
@@ -596,6 +689,9 @@ When the project uses these frameworks, also load the corresponding reference:
 - [ ] Enums for state machines (no parallel `bool` flags)
 - [ ] `NonZeroU*`, `Path`, `&Path` for stdlib invariants
 - [ ] Typestate for multi-step protocols / builders with required fields
+- [ ] No `bool` parameters at public boundaries; two-variant enums instead
+- [ ] `TryFrom`/`From` over `as` for numeric conversions
+- [ ] `.get()` over `[i]` when the index comes from outside
 
 ### Iterators
 - [ ] Chains over manual loops unless early exit needed
@@ -605,14 +701,19 @@ When the project uses these frameworks, also load the corresponding reference:
 ### Async
 - [ ] No `std::fs`/`std::net`/blocking calls in `async fn`
 - [ ] `tokio::task::spawn_blocking` for CPU-bound work
-- [ ] No sync `Mutex` held across `.await`
+- [ ] No sync `Mutex` held across `.await` (`clippy::await_holding_lock`)
+- [ ] `.lock().unwrap_or_else(PoisonError::into_inner)` or `parking_lot`, not `.lock().unwrap()`
 - [ ] Spawned tasks: `Send + 'static`
 
 ### Tooling
 - [ ] `cargo clippy --all-targets --all-features --locked -- -D warnings` clean
 - [ ] `cargo fmt` clean
-- [ ] Workspace `[lints]` table configured
+- [ ] Workspace `[lints]` table configured, including the restriction lints (`unwrap_used`, `expect_used`, `panic`, `dbg_macro`, `undocumented_unsafe_blocks`, `allow_attributes`, `allow_attributes_without_reason`)
+- [ ] `clippy.toml` sets `allow-unwrap-in-tests`, `allow-expect-in-tests`, `allow-panic-in-tests`
 - [ ] `#[expect]` over `#[allow]` with `reason = "..."`
+- [ ] `cargo deny check` and `cargo machete` clean
+- [ ] Libraries: no tokio `features = ["full"]`; git dependencies pinned to a `rev`
+- [ ] Error branches tested; `proptest` for round-trips; `cargo mutants` on parsers and state machines; `miri` when `unsafe` changes
 
 ### Docs
 - [ ] `///` on every `pub` item (libraries: `#![warn(missing_docs)]`)
@@ -658,7 +759,7 @@ do_async_work().await;  // holding the lock this entire time
 
 // ✅ Drop the guard before awaiting
 let value = {
-    let guard = state.lock().unwrap();
+    let guard = state.lock().unwrap_or_else(PoisonError::into_inner);
     guard.snapshot()
 };  // guard dropped here
 do_async_work(value).await;
@@ -673,11 +774,11 @@ let guard = state.lock().await;
 // ❌ New client per request — no pool, new TLS every call
 let client = reqwest::Client::new();
 
-// ✅ Shared client
-static HTTP: OnceLock<reqwest::Client> = OnceLock::new();
-fn http() -> &'static reqwest::Client {
-    HTTP.get_or_init(|| reqwest::Client::builder().build().unwrap())
-}
+// ✅ Build once at startup, where a failure can be returned, then share it through app state
+let http = reqwest::Client::builder()
+    .timeout(Duration::from_secs(10))
+    .build()?;
+let state = AppState { http, db };  // reqwest::Client is an Arc inside, so cloning it is cheap
 ```
 
 Same for `sqlx::PgPool` / `deadpool` / `bb8` — one pool per app, cloned cheaply (it's an `Arc` inside).

@@ -274,9 +274,11 @@ AskUserQuestion({
     header: "Tooling",
     multiSelect: true,
     options: [
-      { label: "Clippy", description: "Rust linter" },
+      { label: "Clippy (strict)", description: "Workspace lints + clippy.toml from practices/rust.md" },
       { label: "rustfmt", description: "Rust formatter" },
-      { label: "cargo-watch", description: "Auto-rebuild on changes" },
+      { label: "cargo-nextest", description: "Faster test runner" },
+      { label: "cargo-deny + cargo-machete", description: "Advisories, licenses, unused deps" },
+      { label: "bacon", description: "Re-run check/clippy/tests on save" },
     ]
   }]
 })
@@ -691,6 +693,7 @@ Framework scaffolders install their own default tooling. Reconcile conflicts by 
 | **Linting (Python)** | Ruff, Flake8, Pylint | Only one linter |
 | **Formatting (Python)** | Ruff, Black, autopep8 | Only one formatter |
 | **Linting (Rust)** | Clippy | Standard, no conflicts |
+| **Watch (Rust)** | bacon, cargo-watch | Only one; prefer bacon |
 | **Package Manager (JS)** | npm, yarn, pnpm, bun | Only one |
 | **Testing (JS/TS)** | Vitest, Jest | Only one unit test runner |
 | **Testing (E2E)** | Playwright, Cypress | Can coexist, but usually pick one |
@@ -999,8 +1002,51 @@ jobs:
 
 Adjust based on language:
 - Python: Use `uv` and `pytest`
-- Rust: Use `cargo` commands
+- Rust: see the Rust template below
 - Luau: Use `selene` and `stylua` — see the Luau / Rojo template below
+
+**Rust projects:**
+
+Write the lint setup before the first commit, so the rules are enforced from the start:
+
+1. Copy the `[workspace.lints.rust]` / `[workspace.lints.clippy]` block from `practices/rust.md` (Pillar 6) into the root `Cargo.toml`. A single crate uses `[lints.rust]` / `[lints.clippy]`. A workspace member adds `[lints] workspace = true`.
+2. Write `clippy.toml` at the root with `allow-unwrap-in-tests`, `allow-expect-in-tests` and `allow-panic-in-tests` set to `true`.
+3. If cargo-deny was selected, run `cargo deny init`, then set `[licenses] allow` to the licenses the project accepts. A fresh `cargo new` crate has no `license` field, so the license check rejects the project's own crate. Either set `license` in `Cargo.toml` (crates meant for crates.io), or set `publish = false` in `Cargo.toml` and `ignore = true` under `[licenses.private]` in `deny.toml` (apps).
+4. Run `cargo clippy --all-targets -- -D warnings` (and `cargo deny check` if selected) once to confirm the scaffold passes its own checks.
+
+```yaml
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  ci:
+    runs-on: blacksmith-2vcpu-ubuntu-2204
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest,cargo-deny,cargo-machete
+
+      - run: cargo fmt --all --check
+      - run: cargo clippy --all-targets --all-features --locked -- -D warnings
+      - run: cargo nextest run --all-features --workspace --locked --no-tests=warn
+      - run: cargo test --doc --all-features --workspace --locked  # libraries only
+      - run: cargo deny check
+      - run: cargo machete
+```
+
+Drop the `install-action` tools and the steps for anything the user didn't select. If nextest wasn't selected, replace both test steps with `cargo test --all-features --workspace --locked`. For a binary-only crate (a CLI or app with no `lib.rs`), drop the `--doc` step: `cargo test --doc` errors with "no library targets found". `--no-tests=warn` keeps a fresh scaffold with no tests yet from failing nextest, which exits with code 4 by default when it finds no tests.
 
 **Luau / Rojo projects:**
 
@@ -1158,6 +1204,6 @@ Done! 🚀
 | **Testing** | cargo test | Rust |
 | **Tooling** | Biome, Husky | TypeScript |
 | **Tooling** | Ruff, uv, ty, pre-commit | Python |
-| **Tooling** | Clippy, rustfmt, cargo-watch | Rust |
+| **Tooling** | Clippy (strict), rustfmt, cargo-nextest, cargo-deny, cargo-machete, bacon | Rust |
 | **Tooling** | Selene, StyLua, Rojo | Luau (Roblox) |
 | **CI/CD** | GitHub Actions + Blacksmith | All |

@@ -121,9 +121,12 @@ fn chunks<T>(items: &[T], chunk_size: NonZeroUsize) -> Chunks<'_, T> {
     items.chunks(chunk_size.get())
 }
 
-// Caller must construct safely
-let size = NonZeroUsize::new(10).expect("10 > 0");
-chunks(&data, size);
+// Caller must construct safely. In a const, a wrong value fails the build, not the run.
+const CHUNK: NonZeroUsize = NonZeroUsize::new(10).expect("10 > 0");
+chunks(&data, CHUNK);
+
+// From runtime input, the zero case is an error
+let size = NonZeroUsize::new(user_size).ok_or(Error::ZeroChunkSize)?;
 ```
 
 ---
@@ -167,6 +170,7 @@ impl Connection<Disconnected> {
 }
 
 impl Connection<Connected> {
+    #[expect(clippy::expect_used, reason = "Connection<Connected> is only built by connect(), which sets Some")]
     pub fn send(&mut self, data: &[u8]) -> io::Result<()> {
         let socket = self.socket.as_mut().expect("connected => socket is Some");
         socket.write_all(data)
@@ -252,6 +256,7 @@ impl<U, T> ClientBuilder<U, T> {
 
 // Build only when both required fields are Set
 impl ClientBuilder<Set, Set> {
+    #[expect(clippy::expect_used, reason = "the Set markers are only reachable through url() and token(), which store Some")]
     pub fn build(self) -> Client {
         Client {
             url: self.url.expect("Set => Some"),
@@ -407,7 +412,7 @@ impl Default for ServerConfig {
         Self {
             port: 8080,
             host: "0.0.0.0".to_string(),
-            workers: NonZeroUsize::new(num_cpus::get()).expect("cpu count > 0"),
+            workers: std::thread::available_parallelism().unwrap_or(NonZeroUsize::MIN),
         }
     }
 }

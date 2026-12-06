@@ -274,18 +274,33 @@ let Some(user) = find_user(id) else {
 ```toml
 [workspace.lints.clippy]
 unwrap_used = "deny"
-expect_used = "warn"  # warn — sometimes legitimate with descriptive message
+expect_used = "deny"
+panic = "deny"
 ```
 
-If you `expect()`, the message must explain the **invariant**, not the error:
+```toml
+# clippy.toml: keep the denies out of #[cfg(test)], or `clippy --all-targets` fails on tests
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+```
+
+Clippy doesn't flag `expect` in a `const` initializer, so `const N: NonZeroUsize = NonZeroUsize::new(10).expect("10 > 0");` passes and fails at compile time if it's wrong.
+
+When an `expect()` really can't fail, write the invariant twice: once in an `#[expect]` reason a reviewer can see, once in the panic message. The message must explain the **invariant**, not the error:
 
 ```rust
-// ❌ Useless on panic
+// ❌ Useless on panic, and a config value is never an invariant: return an error
 config.port.expect("port should be set")
 
-// ✅ Explains why this can't fail
-LOCK.try_lock().expect("LOCK is only acquired by main thread, which holds it for life")
+// ✅ The exception is visible in review, and clippy warns if it stops being needed
+#[expect(clippy::expect_used, reason = "LOCK is only taken by the main thread, which holds it for life")]
+fn main_lock() -> MutexGuard<'static, State> {
+    LOCK.try_lock().expect("LOCK is only acquired by main thread, which holds it for life")
+}
 ```
+
+Most `expect`s don't survive this. If the reason is hard to write, return an error instead.
 
 ---
 

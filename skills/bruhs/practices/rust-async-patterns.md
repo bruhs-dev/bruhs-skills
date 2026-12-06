@@ -87,13 +87,13 @@ async fn consume(mut rx: tokio::sync::mpsc::Receiver<Msg>) {
 ### CPU-bound work: `spawn_blocking`
 
 ```rust
-async fn hash_password(password: String) -> [u8; 32] {
+// A panic inside the closure comes back as a JoinError, not a crash
+async fn hash_password(password: String) -> Result<[u8; 32], JoinError> {
     tokio::task::spawn_blocking(move || {
         // bcrypt, argon2, etc. — pure CPU
         argon2_hash(&password)
     })
     .await
-    .expect("hash task panicked")
 }
 ```
 
@@ -117,7 +117,7 @@ async fn bad(state: Arc<std::sync::Mutex<State>>) {
 // ✅ Drop the lock before awaiting
 async fn good(state: Arc<std::sync::Mutex<State>>) {
     let url = {
-        let guard = state.lock().unwrap();
+        let guard = state.lock().unwrap_or_else(PoisonError::into_inner);
         guard.url.clone()
     };  // guard dropped here
     fetch_remote(&url).await;
@@ -144,7 +144,8 @@ let handle = tokio::spawn(async move {
     process(data).await
 });
 
-let result: Result<Output, Error> = handle.await.expect("task panicked");
+// JoinError (the task panicked or was cancelled) bubbles up; Error needs a From<JoinError>
+let result: Result<Output, Error> = handle.await?;
 ```
 
 ### Many tasks with results — `JoinSet`
@@ -159,7 +160,7 @@ for url in urls {
 
 let mut results = Vec::new();
 while let Some(joined) = set.join_next().await {
-    let result = joined.expect("task panicked");
+    let result = joined?;  // JoinError: the task panicked or was aborted
     results.push(result);
 }
 ```
@@ -173,7 +174,7 @@ let sem = Arc::new(Semaphore::new(concurrency_limit)); // derived from a capacit
 
 let mut set = JoinSet::new();
 for url in urls {
-    let permit = Arc::clone(&sem).acquire_owned().await.unwrap();
+    let permit = Arc::clone(&sem).acquire_owned().await?;  // errors only if the semaphore is closed
     set.spawn(async move {
         let _permit = permit;  // released on drop
         fetch(&url).await
@@ -267,10 +268,11 @@ token.cancel();
 ### `oneshot` for request/response
 
 ```rust
-async fn ask(actor: &mpsc::Sender<Request>) -> Response {
+// Both halves fail the same way: the actor is gone. Say so in the type.
+async fn ask(actor: &mpsc::Sender<Request>) -> Result<Response, ActorGone> {
     let (tx, rx) = oneshot::channel();
-    actor.send(Request { reply: tx, ..req }).await.unwrap();
-    rx.await.expect("actor dropped")
+    actor.send(Request { reply: tx, ..req }).await.map_err(|_| ActorGone)?;
+    rx.await.map_err(|_| ActorGone)
 }
 ```
 
@@ -279,8 +281,8 @@ async fn ask(actor: &mpsc::Sender<Request>) -> Response {
 ```rust
 let (tx, mut rx) = watch::channel(Config::default());
 
-// Producer
-tx.send(new_config).unwrap();
+// Producer: send_replace never fails, even with no receivers left
+tx.send_replace(new_config);
 
 // Consumer — sees only the latest config
 while rx.changed().await.is_ok() {
