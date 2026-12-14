@@ -113,7 +113,7 @@ claude plugin eval . --tag peep --scaffold --allow-tools Bash Write Edit
 ```
 
 `--scaffold` is required: without it no workspace is built. These are real,
-billed model runs. The full suite is 77 cases × 3 runs × 2 arms, roughly 462
+billed model runs. The full suite is 78 cases × 3 runs × 2 arms, roughly 468
 agent runs plus 3 judge calls per `llm` grader per run, so filter with `--case`
 or `--tag`, and try `--model haiku` while iterating on graders. Results go to
 `evals/results/` (gitignored).
@@ -174,6 +174,7 @@ case twice.
 | `/bruhs:doodle` | `doodle-*` (3) |
 | `/bruhs:drill` | `drill-*` (3) |
 | `/bruhs:land` | `land-*` (3) |
+| `/bruhs:lingo` | `lingo-*` (1) |
 | `/bruhs:peep` | `peep-*` (9) |
 | `/bruhs:recap` | `recap-*` (3) |
 | `/bruhs:school` | `school-*` (2) |

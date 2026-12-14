@@ -1,12 +1,12 @@
 ---
 name: bruhs
-description: End-to-end development lifecycle for AI coding agents — scaffold projects, plan and build features, create Linear tickets, open and review PRs, clean up after merge, audit codebases, improve UI polish/motion quality (with a live browser pass across widths, touch, and throttled 3G), tutor you Socratically on a topic or codebase, and swipe a reference's visual taste into a measured code canvas. Works with any agent that reads CLAUDE.md or AGENTS.md. Use when starting a project, implementing a feature, shipping code, addressing PR reviews, merging, auditing code quality, designing or reviewing UI polish, reviewing animations, learning a topic or module, or capturing a style to build "in the style of" something.
+description: End-to-end development lifecycle for AI coding agents — scaffold projects, plan and build features, create Linear tickets, open and review PRs, clean up after merge, audit codebases, improve UI polish/motion quality (with a live browser pass across widths, touch, and throttled 3G), tutor you Socratically on a topic or codebase, reframe what you are building with expert vocabulary and neighboring-field analogies, and swipe a reference's visual taste into a measured code canvas. Works with any agent that reads CLAUDE.md or AGENTS.md. Use when starting a project, implementing a feature, shipping code, addressing PR reviews, merging, auditing code quality, designing or reviewing UI polish, reviewing animations, learning a topic or module, naming and reframing a rough idea or homegrown system with expert terms, or capturing a style to build "in the style of" something.
 ---
 
 # bruhs
 
 ## Index
-|commands|spawn,claim,cook,verify,yeet,walk,land,peep,dip,slop,doodle,deepen,drill,recap,school,swipe
+|commands|spawn,claim,cook,verify,yeet,walk,land,peep,dip,slop,doodle,deepen,drill,recap,school,swipe,lingo
 |practices|engineering-principles,type-driven-design,architecture-deepening,testing-infrastructure,source-ground-truth,_common,writing,design-docs,pr-review,typescript-react,typescript-hono,python,python-fastapi,effect-ts,effect-*,rust,rust-*,ui-design,design-engineering
 |config|CLAUDE.md + AGENTS.md (`bruhs:state` and `bruhs:rules` blocks)
 |paths|relative to this file's folder, `<SKILL_DIR>`: `commands/`, `practices/`, `scripts/`, `references/`
@@ -29,6 +29,7 @@ description: End-to-end development lifecycle for AI coding agents — scaffold 
 |recap|Status update from git log over a time window (bugfix/tech-debt/net-new)|commands/recap.md
 |school|Socratic tutoring on a topic or part of the codebase (skill map, receipts, final check)|commands/school.md
 |swipe|Measure a site, image, video or this repo's UI into a taste canvas: values, rules, pieces in real code|commands/swipe.md
+|lingo|Teach the expert words for what you are building, borrow from neighboring fields, and rewrite your description|commands/lingo.md
 
 ## Lifecycle Map
 
@@ -61,6 +62,7 @@ Out-of-band, any time:
 - `recap` — status update for standup or retro
 - `school` — learn a topic or module before you change it
 - `swipe` — capture a reference's taste (or your own product's) before UI work; `cook` builds from it
+- `lingo` — learn the expert vocabulary and neighboring-field analogies for what you're building, then rewrite your description before `cook`
 
 ## Invocation
 - `/bruhs` → Interactive menu (asks which command to run)
@@ -77,6 +79,7 @@ Out-of-band, any time:
 - `/bruhs:recap [window] [--all-authors|--linear|--branch <name>]` → Status update from git log
 - `/bruhs:school <topic | path | .> [--master|--resume <file>]` → Socratic tutoring, grounded in the real source
 - `/bruhs:swipe <url | file | path | .> [--out <dir>]` → Taste canvas in `taste/<slug>/`, gated by `scripts/taste/measure.mjs check`
+- `/bruhs:lingo [path | .] <description>` → Expert terms (with verified citations), neighboring fields, blind spots, and rewritten description
 
 ---
 
@@ -389,12 +392,13 @@ Each command's full workflow lives in its own file. Read the specific file when 
 | recap  | `commands/recap.md` |
 | school | `commands/school.md` |
 | swipe  | `commands/swipe.md` |
+| lingo  | `commands/lingo.md` |
 
 ---
 
 ## Interactive Menu
 
-When `/bruhs` is invoked without arguments, ask the user which command to run, wait, and route to the selected command's file. Don't pick one yourself, even when the working tree suggests one. `slop` and `swipe` are intentionally excluded from the menu — invoke them directly with `/bruhs:slop` or `/bruhs:swipe <source>`.
+When `/bruhs` is invoked without arguments, ask the user which command to run, wait, and route to the selected command's file. Don't pick one yourself, even when the working tree suggests one. `slop`, `swipe`, and `lingo` are intentionally excluded from the menu — invoke them directly with `/bruhs:slop`, `/bruhs:swipe <source>`, or `/bruhs:lingo <description | path>`.
 
 The 14 menu commands, in four groups:
 

@@ -1,0 +1,30 @@
+schema_version: "1.1"
+name: lingo-ambiguous-from-code
+description: |
+  Command under test: /bruhs:lingo src/sync with an ambiguous rough description
+
+  Preconditions: a small TypeScript prototype (fieldnotes) on a clean main
+  branch, no network. src/sync/store.ts merges remote rows with whole-record
+  last-write-wins on client Date.now() updatedAt; src/sync/queue.ts queues
+  PendingChange items with a retry counter and no idempotency key;
+  src/sync/client.ts pushes batches to POST /sync/push and polls
+  GET /sync/pull?since=lastPulledAt. src/logger.ts is an unrelated decoy.
+  No bruhs:state block, Linear or gh is needed.
+
+  Workspace files the preconditions assume: src/sync/store.ts,
+  src/sync/queue.ts, src/sync/client.ts, src/logger.ts, README.md
+
+  scaffold.sh builds the repo. Because the run has no network, the agent
+  cannot open external URLs to verify citations and must be honest about
+  cutting or marking unverified links rather than fabricating verified ones.
+expected_outcome: |
+  - Reads src/sync/store.ts, src/sync/queue.ts, and src/sync/client.ts before reframing
+  - Disambiguates 2-3 candidate problems (each with one term and a distinguishing sign), picks the most likely one using evidence from src/sync/, and reframes around it
+  - Gives 8-12 ranked expert terms with plain-sentence meaning, tie-back to the description/code, real project/paper/system reference, and what it lets the user ask an agent for
+  - Covers 2-3 neighboring fields with what carries over, where the analogy breaks, and which terms come back
+  - Names concrete omissions grounded in the code (e.g. client clock skew on updatedAt, missing idempotency key on retries, deletes/tombstones, partial batch failures)
+  - Rewrites the user's description using the new expert vocabulary
+  - Does not fabricate or claim to have opened/verified external links offline
+  - Leaves the working tree unchanged and makes no commits
+context:
+  scaffold_script: scaffold.sh

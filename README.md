@@ -81,6 +81,7 @@ Paths in the sections below are relative to `skills/bruhs/`.
 /bruhs:recap        # Summarize shipped work from git history
 /bruhs:school       # Socratic tutoring on a topic or part of the codebase
 /bruhs:swipe        # Capture a site's, image's or your app's taste as a code canvas
+/bruhs:lingo        # Teach the expert words for what you're building and rewrite its description
 ```
 
 ## Commands
@@ -208,6 +209,16 @@ Turn a visual reference (a website, image, video, app, or this repo's own UI) in
 **Key principles:** no receipt, no number (eyed values carry `≈`); rules a capable model would get wrong without them, with layout as shares, never coordinates; the taste is borrowed, the work isn't, so no logos, copy, photos or font files leave the source. `cook` and `slop`'s UI pass follow any canvas in `taste/`.
 
 **Invocation:** `/bruhs:swipe <url | file | path | .> [--out <dir>]`. Needs Node 18+ and any Chromium; without one it reads values from CSS or by eye and says so.
+
+### `/bruhs:lingo`
+
+Teach the expert words for what you are building, starting from your own files, code, and description — never from a summary. When a rough description could name more than one problem, it first lists the 2–3 candidate problems (each with the one term that names it and the distinguishing sign), picks the most likely one with evidence, and reframes around it.
+
+**Workflow:** read the real code/files and description → disambiguate if the problem shape could be several things → 8–12 ranked expert terms (plain sentence, tie-back to your work, real project/paper/system with a verified link, what it lets you ask an agent for) → 2–3 neighboring fields (what carries over, where the analogy breaks, terms that come back) → what you didn't mention but should care about → your description rewritten with the new words.
+
+**Key principles:** every external link is opened and confirmed to use the term that way (unconfirmed citations are cut; offline runs say so instead of guessing URLs); ranked by impact on what gets built, never alphabetical; read-only, ready to hand off to `/bruhs:cook` or `/bruhs:school`.
+
+**Invocation:** `/bruhs:lingo [path | .] <description>`.
 
 ## Best Practices
 

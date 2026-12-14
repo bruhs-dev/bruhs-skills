@@ -37,7 +37,7 @@ Where the topic lives in code (this repo, a dependency, a language feature), the
 
 **Skip when** they just want an answer. "What does `as const` do?" gets a direct answer, not a placement check. If a `/bruhs:school` request looks like a one-off question, ask once: "Want the short answer, or a session to get solid on it?"
 
-Other commands cover nearby work. `/bruhs:doodle map` draws the repo for someone who wants a picture, and `/bruhs:walk` explains one PR to a reviewer. `school` is for when the person, not the artifact, has to come out knowing it.
+Other commands cover nearby work. `/bruhs:doodle map` draws the repo for someone who wants a picture, `/bruhs:walk` explains one PR to a reviewer, and `/bruhs:lingo` teaches the expert vocabulary and neighboring-field framing for what you are building in one pass and rewrites your description with it. `school` is for when the person, not the artifact, has to come out knowing it through active practice.
 
 ## Workflow
 
