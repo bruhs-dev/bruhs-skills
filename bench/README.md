@@ -219,3 +219,18 @@ bench/results/published/<date>/       # public report (committed)
 
 The public report shows private-repo tasks only by category and score. Their prompts, paths,
 repo names and screenshots are left out.
+
+## Instruction sizes
+
+From the repo root run `uv run --script bench/instruction_tokens.py` for the
+working tree or append a git revision to compare with it. Use a revision
+with the same set of command files. The script counts whole files using
+`o200k_base`. Its two cook scenarios sum the same files on both sides,
+including practices that may now be optional. The totals include the
+Markdown files present in each version, so moving text into optional
+references is visible. No single invocation needs every file.
+
+Treat these as size measurements. For behavioral comparisons check the
+transcript for actual skill use, keep task, model, effort and tools fixed,
+and grade the resulting work. An installed skill can go unused. Record
+explicitly prompted trials separately from unmodified benchmark prompts.

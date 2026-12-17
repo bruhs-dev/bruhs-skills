@@ -101,6 +101,9 @@ STATE_JSON='{
 }'
 
 #─────────────────────────────────────────────────────────────────────────────
+heading "Skill routing"
+assert "all commands and references are reachable" python3 "$TESTS/check_skill_routes.py"
+
 heading "sync_bruhs_block.py — atomic, mirrored, preserves hand-written"
 #─────────────────────────────────────────────────────────────────────────────
 
@@ -636,6 +639,10 @@ out=$(node "$SCRIPTS/record_demo.mjs" check "$rd/shots.json" 2>&1); ec=$?
 assert_eq "record_demo check accepts a well-formed shot list" "0" "$ec"
 assert_contains "check reports the device-pixel capture size" '"pixels": "2560x1440"' "$out"
 
+ln -s "$SCRIPTS" "$rd/linked scripts"
+out=$(node "$rd/linked scripts/record_demo.mjs" check "$rd/shots.json" 2>&1)
+assert_contains "a symlinked skill runs the recorder CLI" '"pixels": "2560x1440"' "$out"
+
 shots_mutate two-actions 's["steps"][1]["click"] = "#save"'
 out=$(node "$SCRIPTS/record_demo.mjs" check "$rd/two-actions.json" 2>&1); ec=$?
 assert_eq "a step with two actions exits 2" "2" "$ec"
@@ -679,8 +686,15 @@ if [ "$can_record" -eq 1 ]; then
     assert "record writes demo.mp4" test -s "$rd/out/demo.mp4"
     assert "record writes poster.png" test -s "$rd/out/poster.png"
     assert "record removes its work directory" sh -c "! test -d '$rd/out/work'"
-    vstream=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of csv=p=0 "$rd/out/demo.mp4" 2>/dev/null)
-    assert_eq "desktop video is 1920x1080 at 60 fps" "1920,1080,60/1" "$vstream"
+    assert "desktop video is 1920x1080 at 60 fps" python3 - "$rd/out/demo.mp4" <<'PY'
+import json, subprocess, sys
+video = json.loads(subprocess.check_output([
+    "ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+    "stream=width,height,r_frame_rate", "-of", "json", sys.argv[1]
+]))["streams"][0]
+assert (video["width"], video["height"]) == (1920, 1080), video
+assert video["r_frame_rate"] == "60/1", video
+PY
     assert "manifest: device pixels, cursor moves, clicks, a key chip, a zoom, the chapter" python3 - "$rd/out/manifest.json" "$rd/out/demo.mp4" <<'PY'
 import json, subprocess, sys
 m = json.load(open(sys.argv[1]))
@@ -697,8 +711,14 @@ PY
     node "$SCRIPTS/record_demo.mjs" record "$rd/mobile.json" --out "$rd/mobile" >/dev/null 2>"$rd/mobile.err"; ec=$?
     assert_eq "mobile record exits 0" "0" "$ec"
     [ "$ec" -ne 0 ] && sed 's/^/      /' "$rd/mobile.err" | tail -8
-    vstream=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 "$rd/mobile/demo.mp4" 2>/dev/null)
-    assert_eq "a phone recording defaults to 1080x1920 portrait" "1080,1920" "$vstream"
+    assert "a phone recording defaults to 1080x1920 portrait" python3 - "$rd/mobile/demo.mp4" <<'PY'
+import json, subprocess, sys
+video = json.loads(subprocess.check_output([
+    "ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+    "stream=width,height", "-of", "json", sys.argv[1]
+]))["streams"][0]
+assert (video["width"], video["height"]) == (1080, 1920), video
+PY
     assert "a touch device shows touches, never a cursor, at 3x pixels" python3 - "$rd/mobile/manifest.json" <<'PY'
 import json, sys
 m = json.load(open(sys.argv[1]))

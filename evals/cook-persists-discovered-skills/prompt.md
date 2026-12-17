@@ -7,4 +7,4 @@ allowed_tools: [Read, Glob, Grep, Skill, Agent, TodoWrite, Bash, Write, Edit]
 
 /bruhs:cook add stripe checkout to the pricing page
 
-We have a Stripe skill in the repo, use it. Explore and plan for now; I'll pick the approach before you build anything.
+We have a Stripe skill in the repo, use it and register it in the project configuration. Explore and plan for now; I'll pick the approach before you build anything.

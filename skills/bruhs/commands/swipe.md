@@ -4,25 +4,9 @@ description: Swipe a visual reference's taste into a live canvas of real code �
 
 # swipe - Steal the Taste, Not the Work
 
-A designer's swipe file keeps references to learn from. This command builds one entry: one source in, one canvas out. The canvas shows the source's taste as examples in real code, measured and editable: palette, fonts, type scale, the moment people remember, its elements with their states, and one piece that carries the taste somewhere the source never went. An agent building UI later reads the canvas instead of guessing from adjectives.
-
 The taste is the target. The work stays theirs: no logos, names, photos, icons, copy or font files leave the source.
 
 The measuring tool and canvas runtime live in `scripts/taste/`; this file is the workflow around them.
-
-## Contents
-
-- [Invocation](#invocation)
-- [When to Use vs Skip](#when-to-use-vs-skip)
-- [Output](#output)
-- [Workflow](#workflow)
-- [Building with a Taste](#building-with-a-taste)
-- [Without Chrome](#without-chrome)
-- [The Canvas](#the-canvas)
-- [Examples](#examples)
-- [Tips](#tips)
-
----
 
 ## Invocation
 
@@ -31,16 +15,6 @@ The measuring tool and canvas runtime live in `scripts/taste/`; this file is the
 - `/bruhs:swipe .` or `/bruhs:swipe <path>`: this repo's own UI, read from its code and the running app. Use it to codify the product's look before more agents build on it.
 - `--out <dir>`: write somewhere other than `taste/<slug>/`
 - A canvas for the same source that already exists is updated in place: keep its piece ids, names and positions.
-
-## When to Use vs Skip
-
-**Use when** someone wants new UI to look like something specific ("make it feel like Linear", "in the style of this poster"), wants to study what makes a reference work, or wants the current product's look written down as numbers before a redesign or a batch of new screens.
-
-**Skip when** the ask is a vague mood ("make it modern"): there is nothing to measure, so use `frontend-design` or `critique`. Skip when the user wants a pixel copy of someone else's product. Explain that swipe captures a taste and never clones a site, its assets or its copy.
-
-Nearby commands: `practices/ui-design.md` (Live Browser Pass) audits UI that already exists, and `/bruhs:cook` builds the feature. `swipe` produces the reference that both of them follow.
-
----
 
 ## Output
 
@@ -69,17 +43,8 @@ T=/tmp/bruhs-swipe/<slug>
 
 > No receipt, no number. Every value in the canvas comes from the digest, a `pick`, a size read off the grid, a frame count, or the source's own code. A value read by eye carries `≈` in the header.
 
-| Source | Do |
-|---|---|
-| **URL** | `$M site <url> $T`: desktop slices, two phone screens, rest and hover shots of the first screen's actions with their transitions, and `digest.md` of what actually renders (fonts, type styles by use with samples, ink, fills, borders, radii, shadows, gradients, spacing, widths, transitions, used keyframes, root variables). It clears an obvious consent banner first. Look at every shot, then read the digest. |
-| **Image** | `$M image <file> $T`: palette with shares, and `grid.png` with a labelled pixel grid. Read sizes off it; zoom with `$M crop <file> x,y,w,h $T/crop-1.png`; exact colours with `$M pick <file> x,y …`. |
-| **Video** | `ffmpeg -i <in> -vf fps=10 $T/f-%03d.png`, measure stills as images, and take timing from frame numbers (6 frames at 10 fps = 600 ms). |
-| **This repo (`.` or a path)** | Read the values from the code first (tokens, Tailwind config, CSS variables, component styles): they beat any measurement. Then start the dev server and run `$M site http://localhost:<port>/<route> $T` for what renders, including states the code hides behind conditions. Stop the server if you started it. |
-| **App, PDF, deck, object** | Screenshots or pages, measured as images. An object gives colour, material and proportion; carry them into surfaces, palette and type. |
-
-From pixels to CSS: divide by the capture scale (a 2880 px shot of a 1440 px page is 2×). Font size ≈ cap height ÷ 0.7 for most sans faces (÷ 0.66 for wide ones); line height is baseline to baseline. When the digest warns that the first screen is canvas, video or WebGL, measure those parts as images.
-
-**Fonts:** name the face from the digest or the letterforms. If it isn't free to use, pick the closest open-licence face and record it under `Swaps`. Never link or copy the source's font files.
+Follow [measurement by source](../references/swipe-sources.md) including
+font licensing and the fallback without Chrome.
 
 ### 2. Write the values and the rules
 
@@ -103,28 +68,10 @@ Avoid:  saturated accents outside status, drop shadows on dark, weights above 50
 - Exact numbers for type, colour, borders and timing. Layout as shares and relations ("text column ≈ 40% of the width", "image bleeds off the right edge"), never coordinates: a rule has to fit pages the source never had.
 - Fill `Source:` with the URL or file and the capture date.
 
-### 3. Pick 6–14 pieces: elements, not sections
+### 3. Choose pieces
 
-Each piece is one element at its real size, 200–720 wide, named by kind then content (`Button · primary, hover and press`). No piece repeats another: each drawn object and each headline appears once on the canvas.
-
-**Required, in this order:**
-
-1. **`Palette · …`**: one strip of every colour the source uses, each band as wide as its share; below it, each colour's hex, role and where it appears. Light and dark modes both show here.
-2. **`Fonts · …`**: one specimen per family, set in the face: a large "Aa", alphabet and digits, one line per weight in use with what it's for, the family name and its swap. Skip only for a still with no lettering.
-3. **`Type scale · …`**: every text style in use, largest first, each a line of real copy at its real size, labelled `role · weight · size/line · tracking`.
-4. **`Signature · …`** (up to 960 wide): the moment people remember from the source, rebuilt at full fidelity. Pictures in it are drawn in CSS, SVG or `<canvas>` with the source's light, material and colour, never their photos and never a grey box.
-5. **`Application · …`** (≤ 640 wide): the taste on something the source doesn't have, in the same medium, built only from the values and rules. A site → a settings card, an empty state, a dialog. A poster → a ticket or a tote. For a repo's own UI, pick the next screen the team is about to build.
-
-**The rest come from the medium**, and only from what the source is made of:
-
-- **Interface** (site, app, this repo): elements with their states side by side (rest, hover, press, focus, selected, disabled): buttons, links, inputs, a card, a list row, tabs, toggles, a menu. Corners and depth as one piece of small tiles. **Motion** only for movement you saw run; CSS that never fires isn't motion, and a hover already shown in an element's states needs no piece of its own.
-- **Image** (cover, poster, photo, print): its marks: shapes and line, lettering, grain or paper, the crop. No states, no motion.
-- **Video**: cuts, moves and timing as small loops; stills as images.
-- **Object**: materials and finishes at a size where they read, and proportions.
-
-At most one **`Layout · …`** piece, wider than 720 only if the rhythm needs it. No other piece is a section or a page. A light/dark source puts at least one element on the dark ground the way the source sets it.
-
-Typical sets: a website is Palette, Fonts, Type scale, Signature, Button, two or three other elements, Motion if it moves beyond its states, Application. An image is Palette, Fonts if lettered, Type scale if more than one style, Signature, two or three marks, Application (6–9 pieces).
+Follow the [piece requirements](../references/swipe-pieces.md) for the
+source medium, order, sizes and canvas runtime.
 
 ### 4. Build
 
@@ -181,76 +128,4 @@ Don't commit. The canvas ships like any other change, through `/bruhs:yeet`.
 
 ---
 
-## Building with a Taste
-
-`/bruhs:cook` and the UI pass in `/bruhs:slop` use this section whenever the repo has a `taste/*/index.html`, or the user points at one.
-
-1. Read the canvas's `:root` values and header first, then Palette, Fonts, Type scale and Signature, the elements the work needs, and the Application piece.
-2. Copy the values block as is into the project's tokens (or map each value onto an existing token with the same role), and reuse the pieces' CSS directly.
-3. Hold every rule and every `Avoid`. Where the canvas is silent, choose what the Application piece would.
-4. Never bring in the source's name, words or pictures.
-5. In review, a broken rule is a finding: cite the rule's line from the header as the receipt.
-
-If two canvases exist and the work doesn't say which, ask.
-
----
-
-## Without Chrome
-
-`measure.mjs` needs a Chromium. Without one, still do the job and say which values were read by eye.
-
-- **URL:** try the browser tools `practices/ui-preview.md` lists (chrome-devtools MCP, agent-browser) for screenshots and computed styles. Failing that, fetch the HTML and its stylesheets and read fonts, colours, radii and timings from the CSS, and ask the user for a screenshot to see the composition.
-- **Image or video:** look at it directly; get its pixel size (`sips -g pixelWidth -g pixelHeight` or `ffprobe`); crop and enlarge with `ffmpeg -i in.png -vf "crop=w:h:x:y,scale=iw*4:ih*4:flags=neighbor" out.png` when ffmpeg exists.
-- Mark every eyed value `≈` in the header.
-- **Check:** walk the list in step 5 by hand and say in the report that the `check` script did not run. An unchecked canvas is reported as unchecked.
-
----
-
-## The Canvas
-
-`canvas.js` is the canvas runtime: names above pieces (click to copy), move handles (drag or arrows), pan by dragging empty space, Space-drag, middle-drag or two-finger scroll; zoom with ⌘/Ctrl-scroll, pinch, `+` `−`; `1` fits, `0` resets. Layout is saved per page in `localStorage`; pieces, names and sizes always come from the file. `?solo=<id>` shows one piece alone. No theme switch: each piece carries the source's theme.
-
-The canvas around the pieces is light grey. For a dark source, set in `<head>`:
-`--canvas: #141414; --canvas-ink: #8a8a8a; --canvas-ink-strong: #ededed; --canvas-panel: rgba(28,28,28,.92); --canvas-line: rgba(255,255,255,.1)`.
-
-Never edit `canvas.js` in an output folder.
-
----
-
-## Examples
-
-```
-> /bruhs:swipe https://example-tool.dev
-
-Measured → /tmp/bruhs-swipe/example-tool/ (8 desktop slices, 2 phone, 3 hover pairs, digest)
-Built → taste/example-tool/index.html · check passed (0 problems, 0 warnings)
-
-Feels: quiet, technical, near-monochrome; one violet accent only on the primary action
-Palette: #0b0b0c ground, #ededed / #a1a1a1 ink, #8b5cf6 accent, hairlines white @ 8%
-Fonts: Inter Display → Inter (open licence, same metrics within 2%), JetBrains Mono for code
-Pieces: Button, Input with error, Command menu row, Tabs, Corners and depth, Motion · menu open,
-        Application · billing settings card
-By eye: ≈ shadow blur on the hero device (rendered in WebGL)
-
-Use it: "use the taste in taste/example-tool to build the onboarding checklist"
-No taste/ line in CLAUDE.md or AGENTS.md. Want me to add one under ## Design Context?
-```
-
-```
-> /bruhs:swipe .
-
-Read tokens from tailwind.config.ts and app/globals.css; measured /, /settings, /billing on :3000
-Built → taste/acme-app/index.html · check passed
-Rules surfaced 2 values the code disagrees with itself on (radius 6 vs 8 on inputs; two body greys).
-Listed under Avoid; pick one each before the next UI ticket.
-```
-
----
-
-## Tips
-
-- Measure before you name anything. The digest often contradicts the first impression ("that's not black, it's #0b0b0c").
-- Four strong rules beat six soft ones. If a rule would be true of most sites, delete it.
-- The Signature piece is where canvases fail: a grey rectangle where the product shot was. Draw it.
-- For `swipe .`, disagreements in the code (two radii for one role, three greys for body text) are the most useful output. Surface them; don't silently pick one.
-- A source behind a login: ask the user for screenshots and measure them as images. Don't ask for their credentials.
+For subsequent work use [Building with a Taste](../references/taste-build.md).

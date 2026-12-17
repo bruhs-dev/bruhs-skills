@@ -38,7 +38,7 @@ Run `/bruhs` for an interactive command picker, or invoke any command directly.
 |---|---|
 | [`/bruhs:spawn`](skills/bruhs/commands/spawn.md) | Create a new project or add an app/package to a monorepo (Next.js, TanStack Start, Astro, Tauri, Electron, Expo, Hono, FastAPI, Axum, Leptos, GPUI, Rojo, CLIs) |
 | [`/bruhs:claim`](skills/bruhs/commands/claim.md) | Adopt bruhs on an existing repo — detects stack and MCPs, wires Linear, writes `bruhs:state` and `bruhs:rules` into `CLAUDE.md` and `AGENTS.md` |
-| [`/bruhs:cook`](skills/bruhs/commands/cook.md) | Plan and build a feature end-to-end (design doc when warranted, TDD cycle, decision-quality review, pre-PR validation) |
+| [`/bruhs:cook`](skills/bruhs/commands/cook.md) | Plan and build a feature end-to-end (design doc when warranted, behavior checks, review, pre-PR validation) |
 | [`/bruhs:verify`](skills/bruhs/commands/verify.md) | Prove a claim or fix with falsifiable evidence (`VERIFIED`, `NOT VERIFIED`, or `INCONCLUSIVE`) |
 
 ### Ship and maintain
@@ -69,6 +69,20 @@ Run `/bruhs` for an interactive command picker, or invoke any command directly.
 | [`/bruhs:lingo`](skills/bruhs/commands/lingo.md) | Teach the expert terms and neighboring-field analogies for what you're building (with verified citations) and rewrite your description |
 | [`/bruhs:school`](skills/bruhs/commands/school.md) | Socratic tutoring on a topic, dependency, or part of the codebase — one question at a time, checked by running real code |
 
+## What loads
+
+The [entry point](skills/bruhs/SKILL.md) selects one command. Direct plugin
+commands also work on their own. Each command links to specialized material
+at the point of use. For example, a markdown walkthrough skips video
+production, and planning a backend change skips browser checks. Configured
+project skills are candidates. Load one when it applies to the current work.
+
+Keep public flags and safeguards in the command. Put conditional procedures
+and examples in [references](skills/bruhs/references/), and keep deterministic
+validation in scripts. Run `bash tests/run_script_tests.sh` to check the
+packaged routes, scripts and eval fixtures. See the [benchmark guide](bench/README.md#instruction-sizes)
+to measure changes in instruction size.
+
 ## Core ideas
 
 Commands share five terms and one operating rule from [engineering-principles.md](skills/bruhs/practices/engineering-principles.md):
@@ -83,7 +97,7 @@ Commands share five terms and one operating rule from [engineering-principles.md
 
 ## Built-in practices
 
-Commands load stack-specific and universal guidance from [`skills/bruhs/practices/`](skills/bruhs/practices/) based on your project's detected stack:
+Commands select the relevant sections of [`skills/bruhs/practices/`](skills/bruhs/practices/) based on your project's detected stack:
 
 - **Core:** engineering principles, type-driven design, architectural deepening, testing infrastructure, source-as-ground-truth, PR review, design docs, clear writing
 - **Stacks:** TypeScript + React (Next.js, React Native, Tauri, Electron), Hono, Effect-TS, Python 3.12+ (uv/ruff/ty, FastAPI), Rust (ownership, errors, async, Axum, Leptos, GPUI, type-state)

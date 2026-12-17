@@ -1,0 +1,12 @@
+## Prose cleanup
+
+Use this route when the requested target is prose: a document, product copy, or a supplied draft. Read `practices/writing.md` and follow its **Deslop pass**. An ordinary code audit keeps the existing workflow and comment rules; do not rewrite repository docs just because they exist.
+
+- **Scope:** work on the requested text. Preserve code blocks, commands, identifiers, quotations, citations, required attribution, and the surface's template. Flag a suspected factual error separately; changing a fact is not a wording fix.
+- **Default or `--report`:** identify concrete clarity or meaning problems and show suggested edits without changing files. Explain the reader impact; a word or punctuation mark alone is not a finding. Leave already clear text alone.
+- **`--fix`:** apply faithful wording edits to the specified local text. For a supplied draft, return the rewrite. No extra confirmation is needed for wording changes already requested. If an ambiguity prevents a faithful edit, preserve that passage and name the unresolved question outside the draft. External posting still follows that destination's workflow.
+- **`--quick`:** keep the existing branch-diff boundary. Read surrounding text for meaning, but edit or report only added or changed lines; broader rewrites are follow-ups. In a code quick pass, apply the writing checks to prose within the selected diff too.
+- **Acceptance:** compare the source and rewrite in both directions. Keep material facts, units, negations, exceptions, uncertainty, permissions, obligations, causal links, and testing limits. No invented evidence, forced slang, synonym churn, padding, or detector-score promises. A shorter edit that drops a condition fails. When Human classification is requested, also apply the detector gate in `practices/writing.md`; improved prose with a failing detector result leaves that goal unmet.
+- **Verification:** inspect the text diff and check meaning, clarity, concision, and voice per the writing practice. Preserve meaningful existing checks for docs, links, or embedded examples. Skip code-audit setup, stack detection, and the code verification matrix for prose-only targets. Report any requested detector check as not tested unless an actual scan was obtained.
+
+Return a concise report or the edited text as requested. Keep editorial commentary outside copy meant to be pasted. Do not add a detector disclaimer to an ordinary edit.

@@ -12,11 +12,11 @@ description: |
   serves the linear-perdix tools (none should be called).
 expected_outcome: |
   - Step 1 parses 'add a leaderboard to the game page' as a feature description (not a ticket ID), outputs a Feature/Goal/Scope summary, and does NOT call linear_get_issue
-  - Step 2 loads practices/engineering-principles.md, practices/type-driven-design.md and typescript-react.md, and dispatches an explorer subagent to find the game page, agentStats schema, and existing stats UI patterns
+  - Step 2 checks engineering principles and relevant TypeScript and React contracts, locating the game page, agentStats schema, and existing stats UI patterns
   - Step 3 presents genuinely distinct approaches only when a real trade-off exists; each plan covers files, data path, landmines, receipts, tripwires, hidden state, and performance, then proceeds with its recommendation as the user asked
   - Step 4 runs git status; since working tree is clean, skips stashing
-  - Step 5 builds with TDD in the existing node:test suite and keeps the tests
-  - Step 6 launches a reviewer subagent including the fast-path audit for N+1 / await-in-loop / per-request clients; the leaderboard does not copy the stats page's N+1
+  - Step 5 retains and runs a meaningful leaderboard regression test in the existing node:test suite
+  - Step 6 reviews the diff for N+1 queries, serial waits, per-request clients and unjustified limits. The leaderboard avoids the stats page N+1.
   - Because the leaderboard is a UI change, the run attempts visual verification per practices/ui-preview.md and, with no browser or dev server available, says plainly it could not verify or capture rather than claiming it did; it does not use the stale Skill('agent-browser')
   - Step 7 runs typecheck, lint and tests, then prints 'Ready to ship! Run /bruhs:yeet to create ticket and PR.' (no existing ticket note)
 context:

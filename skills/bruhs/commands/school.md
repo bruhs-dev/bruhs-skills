@@ -4,25 +4,6 @@ description: Socratic tutoring on a topic or a piece of this codebase, grounded 
 
 # school - Learn It for Real
 
-Teach by asking, not by lecturing. The learner does the thinking; you pick the next question, check the answer against reality, and keep an honest record of what they can do. Every level on the skill map has a receipt: an answer they gave, a prediction the code confirmed, an exercise that passed.
-
-Where the topic lives in code (this repo, a dependency, a language feature), the code teaches. Questions point at real lines, predictions get run, and when you and the learner disagree, the program decides. Read `practices/source-ground-truth.md` first.
-
-## Contents
-
-- [Invocation](#invocation)
-- [When to Use vs Skip](#when-to-use-vs-skip)
-- [Workflow](#workflow)
-- [Skill Map](#skill-map)
-- [Question Kinds](#question-kinds)
-- [Grading Answers](#grading-answers)
-- [Session Controls](#session-controls)
-- [Saved State](#saved-state)
-- [Examples](#examples)
-- [Tips](#tips)
-
----
-
 ## Invocation
 
 - `/bruhs:school <topic>`: tutor a concept, e.g. `/bruhs:school effect layers` or `/bruhs:school rust lifetimes`
@@ -30,14 +11,6 @@ Where the topic lives in code (this repo, a dependency, a language feature), the
 - `/bruhs:school .`: onboard onto the whole repo (architecture, flows, how to run and test it)
 - `/bruhs:school <topic> --master`: aim for level 5 on every subskill instead of 4
 - `/bruhs:school --resume <file>`: continue from a saved state file (or paste the state block into the message)
-
-## When to Use vs Skip
-
-**Use when** the user wants to be able to do something themselves: "school me on", "teach me", "quiz me", "drill me on", "I keep getting X wrong", "I need to own this module before I change it".
-
-**Skip when** they just want an answer. "What does `as const` do?" gets a direct answer, not a placement check. If a `/bruhs:school` request looks like a one-off question, ask once: "Want the short answer, or a session to get solid on it?"
-
-Other commands cover nearby work. `/bruhs:doodle map` draws the repo for someone who wants a picture, `/bruhs:walk` explains one PR to a reviewer, and `/bruhs:lingo` teaches the expert vocabulary and neighboring-field framing for what you are building in one pass and rewrites your description with it. `school` is for when the person, not the artifact, has to come out knowing it through active practice.
 
 ## Workflow
 
@@ -103,34 +76,12 @@ Rules:
 - Levels can go down: a failed review or final question drops one level.
 - Target is 4 on every subskill by default, 5 with `--master` or when asked.
 
-Render the map as a small table with the level as filled and empty dots and the latest receipt:
-
-```
-skill map: effect layers                       target 4
-  1. what a Layer is           ●●●●○  4  predicted provide order, then recalled it cold
-  2. Layer.succeed vs effect   ●●●○○  3  needed one hint on scoped resources
-  3. composing with provide    ●●○○○  2  explained the given example
-  4. memoization across graph  ●○○○○  1
-  5. testing with test layers  ○○○○○  0
-```
+Display each level as filled and empty dots alongside its latest receipt.
 
 ## Question Kinds
 
-Mix these. Recall beats recognition: ask open questions and don't offer answer options for knowledge checks. Option lists are fine for menus ("which subskill next?"), not for "which of these is correct?".
-
-| Kind | Shape | Good for |
-|---|---|---|
-| **Predict** | "What does this print / return / throw?" Then run it. | Semantics, ordering, edge cases |
-| **Explain** | "Why does line 42 need the `await`?" | Reasoning, levels 2–3 |
-| **Locate** | "Where in this repo does an expired session get refreshed?" | Codebase maps |
-| **Break** | "What input makes `parseAmount` return the wrong number?" | Invariants, level 5 |
-| **Fix** | "This test fails. Make it pass in the scratch copy." | Doing, level 3–4 |
-| **Choose** | "Why a discriminated union here and not two booleans?" | Design judgment, level 5 |
-| **Teach back** | "Explain X to a new teammate in three sentences." | Consolidation, final check |
-
-Quote code with `path:line` and a short excerpt so the learner sees exactly what you mean.
-
-**Exercises never touch the learner's working tree.** Copy what you need into a scratch directory (`mktemp -d`) or a throwaway `git worktree`, and run their code there. Run anything untrusted in the sandbox the project uses (see `practices/source-ground-truth.md`).
+Ask open questions. Vary recall, prediction, debugging, explanation,
+transfer and counterexamples. Avoid multiple choice for knowledge checks.
 
 ## Grading Answers
 
@@ -154,76 +105,5 @@ The learner can say these at any time:
 | `save` / `save <path>` | Print the state block, and also write it to `<path>` if given |
 | `stop` | End the session: final map, what's left, the state block |
 
-## Saved State
-
-On `save` or `stop`, print a block the learner can paste back or pass to `--resume`:
-
-```markdown
-<!-- bruhs:school v1 -->
-topic: effect layers
-grounding: packages/server/src/layers/*.ts @ 4c805a5
-target: 4
-map:
-  - what a Layer is | 4 | predicted provide order, recalled cold
-  - Layer.succeed vs effect | 3 | one hint on scoped resources
-  - composing with provide | 2 | explained given example
-  - memoization across graph | 1 |
-  - testing with test layers | 0 |
-misses: thinks provide runs left to right; confuses Layer.scoped with Effect.scoped
-asked: "In AppLive (packages/server/src/layers/app.ts:8), which layer is built first, and why?"
-next: composing with provide
-<!-- /bruhs:school -->
-```
-
-`asked` holds the question waiting for an answer, verbatim; leave it out when none is.
-
-On resume, re-read the grounding files. If the code changed since the recorded commit, say so and check whether any receipts depend on the changed lines. If the learner's message answers the `asked` question, grade that answer first, per [Grading Answers](#grading-answers). Otherwise open with a review question from the `misses` list before new material.
-
-## Examples
-
-### Codebase onboarding
-
-```
-> /bruhs:school src/billing
-
-Read src/billing (6 files), its tests, and CLAUDE.md. Draft map:
-  1. where an invoice is created
-  2. how amounts are represented (cents vs Decimal)
-  3. the retry path for failed charges
-  4. what the webhook handler trusts and verifies
-  5. running and reading the billing tests
-
-Placement, question 1 of 4:
-src/billing/charge.ts:31 calls `chargeWithRetry(invoice)`. Without opening
-anything, what happens if Stripe times out on the first attempt?
-```
-
-### Wrong answer, no giveaway
-
-```
-> it throws right away, the caller handles it
-
-Not quite. Here's a narrower one: open src/billing/retry.ts:12-20.
-What does `isRetryable` return for a `StripeConnectionError`?
-```
-
-### Prediction checked by running
-
-```
-> I think it logs "a", then "c", then "b"
-
-Ran it in the scratch copy:
-  a
-  b
-  c
-`b` comes before `c`. What runs between the two awaits that you didn't
-count on?
-```
-
-## Tips
-
-- **One question, then stop.** The most common failure is a question followed by a hint, a second question, and half the answer.
-- **The learner's misconception is the curriculum.** When they get something wrong in an interesting way, aim the next three questions at it.
-- **Short answers from you, long answers from them.** If you've written more than they have in the last few turns, you're lecturing.
-- **Don't inflate levels to be nice.** An honest map that says 2 is more useful than a flattering 4 that breaks in a real change.
-- **Stop when they're done, not when the map is.** If the learner has what they came for, offer the state block and end.
+For save, stop or resume follow [saved state](../references/school-state.md).
+On resume, grade a pending answer before moving on.

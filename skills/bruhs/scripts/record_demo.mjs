@@ -30,6 +30,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { performance } from 'node:perf_hooks';
+import { fileURLToPath } from 'node:url';
 
 const EXIT_OK = 0;
 const EXIT_INVALID = 2;
@@ -367,7 +368,7 @@ function loadPlaywright({ required = true } = {}) {
     const root = execSync('npm root -g', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
     if (root) bases.push(path.join(root, 'noop.js'));
   } catch { /* no npm */ }
-  bases.push(import.meta.url.startsWith('file:') ? new URL(import.meta.url).pathname : __filename);
+  bases.push(fileURLToPath(import.meta.url));
   for (const base of bases) {
     const req = createRequire(base);
     for (const name of ['playwright', 'playwright-core', '@playwright/test']) {
@@ -1369,7 +1370,9 @@ function estimateSeconds(steps) {
   return s;
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === new URL(import.meta.url).pathname;
+// Older Node versions lack import.meta.main. A skill may be installed via symlink.
+const isMain = import.meta.main ?? (process.argv[1] && fs.existsSync(process.argv[1]) &&
+  fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url));
 if (isMain) {
   main(process.argv.slice(2)).then((code) => process.exit(code), (e) => {
     if (e instanceof DemoError) { process.stderr.write(`record_demo: ${e.message}\n`); process.exit(e.code); }

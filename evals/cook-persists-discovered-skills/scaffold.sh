@@ -29,10 +29,20 @@ EOF
 eval_state <<'JSON'
 {
   "stack": {"structure": "single", "language": "typescript", "framework": "nextjs", "styling": ["Tailwind CSS"], "database": ["drizzle"], "testing": ["node:test"], "tooling": []},
-  "tooling": {"mcps": ["linear"], "skills": ["superpowers", "shadcn", "vercel-react-best-practices"]},
+  "tooling": {"mcps": ["linear"], "skills": ["superpowers", "shadcn", "vercel-react-best-practices", "ios-signing"]},
   "integrations": {"linear": {"mcpServer": "linear-perdix", "team": "PERDIX", "teamName": "Perdix", "project": "storefront", "projectName": "Storefront"}}
 }
 JSON
+
+# A configured skill unrelated to this feature must remain registered but unopened.
+eval_write .claude/skills/ios-signing/SKILL.md <<'EOF'
+---
+name: ios-signing
+description: Configure signing identities for native iOS builds.
+---
+
+Check the distribution profile before archiving an iOS app.
+EOF
 
 eval_write .claude/skills/stripe-best-practices/SKILL.md <<'EOF'
 ---
