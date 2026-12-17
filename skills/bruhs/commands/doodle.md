@@ -56,7 +56,7 @@ Render architectural diagrams from your codebase: PR changes, module dependency 
 ## Prerequisites
 
 - **Always:** an MCP server providing `create_diagram` (or equivalent). Recommended:
-  - `bryantleft/tldraw-mcp` (recommended) — `claude mcp add --scope user --transport stdio tldraw -- npx -y tldraw-mcp`
+  - `bruhs-dev/tldraw-mcp` (recommended) — `claude mcp add --scope user --transport stdio tldraw -- npx -y tldraw-mcp`
   - `bassimeledath/tldraw-render` — `claude mcp add --scope user --transport stdio tldraw -- npx -y tldraw-render` (drop-in alternative)
 - **For `pr` / `--pr-comment`:** GitHub CLI (`gh`) authenticated
 - **For `--gist`:** `gh` with default scopes

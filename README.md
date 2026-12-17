@@ -1,21 +1,77 @@
 # bruhs
 
-End-to-end development lifecycle for AI coding agents — scaffold projects, plan and build features, open and review PRs, clean up after merge, audit codebases, surface architectural deepenings, drill the test safety net, and improve UI polish/motion quality. Works with any agent that reads `CLAUDE.md` or `AGENTS.md`.
+An end-to-end development lifecycle skill for AI coding agents — scaffold projects, plan and build features, prove fixes with evidence, ship and review PRs, audit architecture and tests, and capture visual taste. Works with Claude Code, Codex, Cursor, Gemini CLI, and any agent that reads `CLAUDE.md` or `AGENTS.md`.
 
 > Every agent mistake becomes a lint rule, not a prompt.
 
-This is bruhs' fundamental feedback loop: **find the failure → fix it → encode what
-would catch it → enforce it on future changes**. Quality compounds when each
-correction leaves the repository better able to reject the same failure, even in a
-fresh agent session. A fix includes both corrected behavior and retained executable
-prevention; any remaining enforcement gap stays explicit.
+Every confirmed failure follows the same loop: **find it → fix it → encode what would catch it → enforce it through normal validation** (regression tests, type/schema constraints, architecture checks, CI gates, or evals). See [Engineering Principles](skills/bruhs/practices/engineering-principles.md#turn-mistakes-into-tripwires).
 
-“Lint rule” includes regression tests, type or schema constraints, architecture
-checks, and workflow checks or evals. Reuse existing enforcement and prove it rejects
-the failure through the normal validation path. See
-[Engineering Principles](skills/bruhs/practices/engineering-principles.md#turn-mistakes-into-tripwires).
+## Install
 
-bruhs is built around five shared ideas:
+**Claude Code** (plugin with `/bruhs:*` slash commands):
+
+```bash
+/plugin install bruhs --marketplace bruhs-dev/bruhs-skills
+```
+
+**Any Agent Skills-compatible agent** (Codex, Cursor, Gemini CLI, Claude Code, etc.):
+
+```bash
+npx skills add bruhs-dev/bruhs-skills
+```
+
+On agents without slash commands, ask by name (for example, `"run bruhs cook for PERDIX-145"`). [harness-tools.md](skills/bruhs/references/harness-tools.md) maps Claude Code tool names to their equivalents elsewhere.
+
+## The loop
+
+```
+spawn / claim → cook → verify → slop --quick → yeet → walk → land → peep → dip
+```
+
+Run `/bruhs` for an interactive command picker, or invoke any command directly.
+
+## Commands
+
+### Start and build
+
+| Command | What it does |
+|---|---|
+| [`/bruhs:spawn`](skills/bruhs/commands/spawn.md) | Create a new project or add an app/package to a monorepo (Next.js, TanStack Start, Astro, Tauri, Electron, Expo, Hono, FastAPI, Axum, Leptos, GPUI, Rojo, CLIs) |
+| [`/bruhs:claim`](skills/bruhs/commands/claim.md) | Adopt bruhs on an existing repo — detects stack and MCPs, wires Linear, writes `bruhs:state` and `bruhs:rules` into `CLAUDE.md` and `AGENTS.md` |
+| [`/bruhs:cook`](skills/bruhs/commands/cook.md) | Plan and build a feature end-to-end (design doc when warranted, TDD cycle, decision-quality review, pre-PR validation) |
+| [`/bruhs:verify`](skills/bruhs/commands/verify.md) | Prove a claim or fix with falsifiable evidence (`VERIFIED`, `NOT VERIFIED`, or `INCONCLUSIVE`) |
+
+### Ship and maintain
+
+| Command | What it does |
+|---|---|
+| [`/bruhs:yeet`](skills/bruhs/commands/yeet.md) | Validate staged work, create a Linear ticket (optional), branch, commit, and open a PR |
+| [`/bruhs:walk`](skills/bruhs/commands/walk.md) | Generate a reviewer walkthrough for a PR — markdown (`--post`), interactive HTML canvas (`--canvas`), or narrated video (`--video`) |
+| [`/bruhs:land`](skills/bruhs/commands/land.md) | Watch PR checks and fix evidence-backed CI failures until green |
+| [`/bruhs:peep`](skills/bruhs/commands/peep.md) | Address PR review threads in isolated per-thread subagents with local validation per fix, then merge |
+| [`/bruhs:dip`](skills/bruhs/commands/dip.md) | Post-merge cleanup: switch to base branch, pull, delete merged local/remote branch, restore stashed work |
+| [`/bruhs:recap`](skills/bruhs/commands/recap.md) | Summarize shipped work from git history (bugfixes, tech debt, net-new) |
+
+### Audit and deepen
+
+| Command | What it does |
+|---|---|
+| [`/bruhs:slop`](skills/bruhs/commands/slop.md) | Senior-engineer code audit (`--quick` for branch diff, `--fix` or `--report`), or meaning-preserving prose cleanup on text targets |
+| [`/bruhs:deepen`](skills/bruhs/commands/deepen.md) | Find shallow modules and propose deeper interfaces (Ousterhout + Feathers lineage) |
+| [`/bruhs:drill`](skills/bruhs/commands/drill.md) | Audit the 8 layers of the test safety net (from acceptance specs and mutation kill ratio to CI gates) and propose adoption plans |
+| [`/bruhs:doodle`](skills/bruhs/commands/doodle.md) | Render architecture diagrams as tldraw images (`pr`, `module`, `deps`, `dependents`, `compare`, `map`, `freeform`) |
+
+### Learn and design
+
+| Command | What it does |
+|---|---|
+| [`/bruhs:swipe`](skills/bruhs/commands/swipe.md) | Measure a site, image, video, or your own UI into a live taste canvas in real code (`cook` and `slop` follow canvases in `taste/`) |
+| [`/bruhs:lingo`](skills/bruhs/commands/lingo.md) | Teach the expert terms and neighboring-field analogies for what you're building (with verified citations) and rewrite your description |
+| [`/bruhs:school`](skills/bruhs/commands/school.md) | Socratic tutoring on a topic, dependency, or part of the codebase — one question at a time, checked by running real code |
+
+## Core ideas
+
+Commands share five terms and one operating rule from [engineering-principles.md](skills/bruhs/practices/engineering-principles.md):
 
 - **Landmine** — a harmless-looking decision that creates a delayed failure
 - **Receipt** — inspectable evidence or reasoning behind a decision
@@ -23,253 +79,22 @@ bruhs is built around five shared ideas:
 - **Simple** — logic that decomposes naturally and removes complexity
 - **Obvious** — code whose purpose, state, errors, and next change are visible in one pass
 
-The operating rule is “no receipt, no operational number.” Timeouts, retries,
-concurrency limits, queue bounds, memory budgets, and cache sizes must come from
-measurements, quotas, capacity math, research, incidents, contracts, or explicit
-requirements. Correctness-critical assumptions become tripwires, and failures never
-masquerade as success.
+**No receipt, no operational number.** Timeouts, retries, concurrency limits, queue bounds, memory budgets, and cache sizes must come from measurements, quotas, capacity math, incidents, contracts, or explicit requirements — never guesses.
 
-## Installation
+## Built-in practices
 
-Claude Code, as a plugin (adds the `/bruhs:*` commands):
+Commands load stack-specific and universal guidance from [`skills/bruhs/practices/`](skills/bruhs/practices/) based on your project's detected stack:
 
-```bash
-/plugin install bruhs --marketplace bryantleft/bruhs-skills
-```
-
-Any agent that reads Agent Skills (Codex, Cursor, Gemini CLI, Claude Code and others):
-
-```bash
-npx skills add bryantleft/bruhs-skills
-```
-
-On an agent without slash commands, ask for the command by name ("run bruhs cook for PERDIX-145"). The skill routes to `commands/<name>.md`. `skills/bruhs/references/harness-tools.md` maps the Claude Code tool names the commands use (questions, subagents, MCP tool names, config files) to their equivalents elsewhere.
-
-## Repository layout
-
-```
-.claude-plugin/        plugin + marketplace manifests (commands path points into the skill)
-skills/bruhs/          the skill, self-contained per the Agent Skills spec
-  SKILL.md             entry point and router
-  commands/            one workflow per command (also the /bruhs:* slash commands)
-  practices/           engineering and stack guidance the commands load
-  scripts/             deterministic helpers the commands shell out to
-  references/          harness tool mapping for agents other than Claude Code
-evals/                 model-in-the-loop eval cases (claude plugin eval layout)
-tests/                 script tests and the eval exporter; no model needed
-```
-
-Paths in the sections below are relative to `skills/bruhs/`.
-
-## Usage
-
-```bash
-/bruhs              # Interactive selection
-/bruhs:spawn        # Create new project or add to monorepo
-/bruhs:claim        # Initialize config for existing project
-/bruhs:cook         # Plan + Build a feature end-to-end
-/bruhs:verify       # Prove a claim with falsifiable evidence
-/bruhs:yeet         # Ship: Linear ticket → Branch → Commit → PR
-/bruhs:walk         # Generate a reviewer walkthrough
-/bruhs:land         # Watch CI and fix evidence-backed failures to green
-/bruhs:peep         # Address PR review comments and merge
-/bruhs:dip          # Clean up after merge and switch to base branch
-/bruhs:doodle       # Render architecture diagrams (PR, module, deps, compare, map)
-/bruhs:slop         # Clean up AI slop (senior engineer audit)
-/bruhs:deepen       # Find shallow modules, propose architectural deepenings
-/bruhs:drill        # Find missing/weak test-infra layers, propose adoptions
-/bruhs:recap        # Summarize shipped work from git history
-/bruhs:school       # Socratic tutoring on a topic or part of the codebase
-/bruhs:swipe        # Capture a site's, image's or your app's taste as a code canvas
-/bruhs:lingo        # Teach the expert words for what you're building and rewrite its description
-```
-
-## Commands
-
-### `/bruhs:claim`
-
-Initialize bruhs for an existing project by writing `bruhs:state` and `bruhs:rules` marker blocks into `CLAUDE.md` and `AGENTS.md` — auto-detect stack, wire up Linear, detect installed MCPs. Use when adopting bruhs on a repo that wasn't created via `/bruhs:spawn`. Migrates legacy `.claude/bruhs.json` and prompts before deleting the old file.
-
-### `/bruhs:spawn`
-
-Create a new project from scratch or add an app/package to an existing monorepo.
-
-**Workflow:** detect monorepo context → Structure → Project Type → Language → Framework → Stack. Scaffolds via official CLIs (pnpm for TS, cargo for Rust, uv for Python), creates Linear project + initial tickets, wires up GitHub Actions, writes `bruhs:state` and `bruhs:rules` blocks into `CLAUDE.md` + `AGENTS.md`.
-
-**Supported stacks:** Next.js, TanStack Start, Astro, Tauri, Electron, React Native, Expo, Hono, FastAPI, Axum, Leptos, GPUI, Rojo, Node/uv/cargo CLIs.
-
-### `/bruhs:cook`
-
-Plan and build a feature end-to-end.
-
-**Workflow:** understand → explore codebase → plan meaningful alternatives when real
-trade-offs exist → document landmines, receipts, tripwires, and hidden state →
-**RED-GREEN-REFACTOR** build cycle → decision-quality review → run
-`scripts/validate_pr_ready.sh` → ready to ship.
-
-For UI-only changes where TDD isn't feasible, the Build step offers an explicit opt-in to manual verification.
-
-**Full lifecycle:** cook → yeet → peep → dip.
-
-### `/bruhs:yeet`
-
-Ship staged work. Runs the project's full verification suite before committing — failures stop and ask you to pick Show / Fix / Ship anyway / Abort; "Ship anyway" injects a warning into the PR body's Test plan.
-
-**Workflow:** analyze diff → categorize (feat/fix/chore/refactor) → **validate pre-ship** → create Linear ticket (or reuse cook's context) → branch via Linear's `gitBranchName` → commit with `Fixes TICKET-ID` → push → `gh pr create` → update Linear to In Review.
-
-Git-only mode skips Linear if not configured.
-
-### `/bruhs:walk`
-
-Reviewer walkthrough for a PR: markdown by default (`--post` drops it as a comment), an interactive HTML canvas with `--canvas`, or a narrated video with `--video`.
-
-**Video:** a 45–90 second walkthrough covering intent, change, implications and validation. The demo footage comes from `/bruhs:verify` artifacts or `scripts/record_demo.mjs`, which records a browser flow from a short shot list at device-pixel resolution, with a cursor that moves like a hand (touch indicators on mobile), auto-zoom on each element the flow touches, keyboard chips and blurred secrets. Narration uses a local voice model (piper; macOS `say`, espeak-ng or captions-only as fallbacks), and ffmpeg renders it on your machine. Every result it narrates is labelled shown (with a receipt), intended, or not checked. The author watches it first. Then `--post` adds the transcript as a PR comment, and the author drags the video into it (GitHub has no video upload API).
-
-### `/bruhs:peep`
-
-Address PR review comments using isolated subagents — one per thread, no context bleed between threads.
-
-**Local validation per fix**: each subagent applies its proposed fix, runs the project's typecheck + lint + affected tests, reverts, and reports `VALIDATION_STATUS` (passed/failed/skipped). Auto-apply gated on validation passing. Full-suite validation runs once before commit to catch cross-file interactions.
-
-**Invocation:**
-- `/bruhs:peep` — current branch's PR
-- `/bruhs:peep 42` — specific PR number
-- `/bruhs:peep PERDIX-145` — find PR by Linear ticket
-
-### `/bruhs:dip`
-
-Post-merge cleanup. Switch to base branch → pull → delete merged feature branch (local + remote) → restore any stashed changes from cook.
-
-### `/bruhs:doodle`
-
-Render architectural diagrams as tldraw images. Requires an MCP server exposing `create_diagram` (see [bryantleft/tldraw-mcp](https://github.com/bryantleft/tldraw-mcp) or `bassimeledath/tldraw-render`).
-
-**Modes:** `pr` (changed files + edges from a PR), `module` (internal structure of a module), `deps` (forward imports), `dependents` (reverse), `compare` (diff between refs), `map` (full tree), `freeform` (natural-language prompt).
-
-**Outputs:** `--out <path>`, `--pr-comment`, `--gist`, `--commit` into `.bruhs/diagrams/`.
-
-### `/bruhs:slop`
-
-Deep codebase audit — acts as a nitpicky senior engineer. Priority hierarchy:
-
-| Priority | Category |
-|---|---|
-| **1** | Type signatures — missing return types, hidden errors, wide types, mutable parameters |
-| **2** | Security — SQL injection, XSS, hardcoded secrets, unbounded input |
-| **3** | Performance — N+1, `await`-in-loop, sync-in-async, per-request clients, unbounded concurrency |
-| **4** | Error handling — errors not in types, swallowed errors, generic `Error` |
-| **5** | Architecture — circular deps, mixed abstraction levels, unnecessary abstractions |
-| **6** | Immutability — parameter mutation, hidden state changes |
-| **7** | Code style — over-commenting, verbose names, dead code |
-
-**Invocation:** `/bruhs:slop [path] [--fix|--report]`. Severity levels: `relaxed` / `balanced` / `nitpicky` (default) / `brutal`.
-
-For a prose target, such as `/bruhs:slop docs/release-notes.md --fix`, it tightens wording while preserving facts, conditions, uncertainty, and voice. `--report` suggests changes without editing. The shared writing practice includes a deslop pass and before/after examples. AI detector results require actual scans; no writing rule guarantees a Pangram pass.
-
-### `/bruhs:deepen`
-
-Find **shallow modules** — modules whose interface is nearly as complex as their implementation — and propose **deepening opportunities** that hide more behaviour behind smaller interfaces. Structural audit, distinct from `/bruhs:slop`'s line-level lens. Adapted from Matt Pocock's `improve-codebase-architecture` skill (Ousterhout + Feathers lineage).
-
-**Workflow:** Explore until the domain and dependency shape stabilizes (read the
-glossary, trace materially different call paths, note bouncing / pass-through / leaky
-implementations / scattered invariants) → Present only high-leverage candidates
-(ranked by leverage × locality) → Grill genuinely distinct interface designs where a
-real constraint changes the shape. Hands off to `/bruhs:cook` for implementation.
-
-**Vocabulary:** module, interface, depth, seam, adapter, leverage, locality. **Use these exactly.**
-
-**Invocation:** `/bruhs:deepen [path | module-name] [--no-explore]`.
-
-### `/bruhs:drill`
-
-Find **missing or weak layers** in the test safety net and propose adoption plans. The companion to `/bruhs:deepen`: deepen modules, drill tests. Same 3-phase workflow on the 8-layer testing-infra axis (acceptance specs, unit tests, coverage gate, mutation runner, complexity composite, architecture checker, test-code linter, CI orchestrator).
-
-**Workflow:** Explore (read CI workflow files, test config, ADRs; map each layer to absent / advisory / gated / rotting; apply the "what would slip through" test) → Present candidates (ranked by bug-class-prevented × cross-layer leverage) → Grilling loop (design the gate twice — Strict day 1 / Ratchet-only / Scoped pilot / Cross-layer fusion). Hands off to `/bruhs:cook` for adoption.
-
-**Key principles:** hard gate / advisory / ratchet — pick one, defend it; the CI orchestrator is load-bearing (layers 1–7 without a real gate are theatre); the "what would slip through" test (no concrete bug class → not a candidate).
-
-**Invocation:** `/bruhs:drill [path | layer-name] [--no-explore]`.
-
-### `/bruhs:school`
-
-Socratic tutoring for when you need to understand something well enough to do it yourself: a concept, a dependency, or a part of this repo before you change it. It teaches by asking one question at a time and checks predictions by running the code, so the program decides who is right.
-
-**Workflow:** ground the topic in the real source (repo, installed dependency, or the matching `practices/` file) → draft a 4–10 subskill map → short placement check → teaching loop (predict, explain, locate, break, fix, choose, teach back; narrower questions instead of answers when you're wrong; spaced review) → mixed final check with one integrative problem.
-
-**Key principles:** levels 0–5 move only with a receipt (level 4 needs two unprompted answers, one recalled cold); exercises run in a scratch copy, never your working tree; no flattery, so the map stays honest.
-
-**Invocation:** `/bruhs:school <topic | path | .> [--master|--resume <file>]`. Say `map`, `harder`, `easier`, `tell me`, `skip`, `save`, or `stop` mid-session.
-
-### `/bruhs:swipe`
-
-Turn a visual reference (a website, image, video, app, or this repo's own UI) into a live canvas of its taste in real code: palette, fonts, type scale, the signature moment, key elements with their states, and one piece applying the taste to something the source never had. Agents building UI later read the canvas instead of guessing from adjectives. Its measuring tool and canvas runtime ship in `scripts/taste/`.
-
-**Workflow:** measure with `scripts/taste/measure.mjs` (screenshots, hover states, a digest of what renders, pixel grids and colour picks) → 4–12 role-named values and 3–6 numbered rules → 6–14 pieces (Palette, Fonts, Type scale, Signature, Application required) → `measure.mjs check` gate → 1:1 comparison against the source → report and the prompt to build with it.
-
-**Key principles:** no receipt, no number (eyed values carry `≈`); rules a capable model would get wrong without them, with layout as shares, never coordinates; the taste is borrowed, the work isn't, so no logos, copy, photos or font files leave the source. `cook` and `slop`'s UI pass follow any canvas in `taste/`.
-
-**Invocation:** `/bruhs:swipe <url | file | path | .> [--out <dir>]`. Needs Node 18+ and any Chromium; without one it reads values from CSS or by eye and says so.
-
-### `/bruhs:lingo`
-
-Teach the expert words for what you are building, starting from your own files, code, and description — never from a summary. When a rough description could name more than one problem, it first lists the 2–3 candidate problems (each with the one term that names it and the distinguishing sign), picks the most likely one with evidence, and reframes around it.
-
-**Workflow:** read the real code/files and description → disambiguate if the problem shape could be several things → 8–12 ranked expert terms (plain sentence, tie-back to your work, real project/paper/system with a verified link, what it lets you ask an agent for) → 2–3 neighboring fields (what carries over, where the analogy breaks, terms that come back) → what you didn't mention but should care about → your description rewritten with the new words.
-
-**Key principles:** every external link is opened and confirmed to use the term that way (unconfirmed citations are cut; offline runs say so instead of guessing URLs); ranked by impact on what gets built, never alphabetical; read-only, ready to hand off to `/bruhs:cook` or `/bruhs:school`.
-
-**Invocation:** `/bruhs:lingo [path | .] <description>`.
-
-## Best Practices
-
-Stack-agnostic and stack-specific guidance, loaded conditionally by `cook` and `slop` based on the `bruhs:state` block in `CLAUDE.md`:
-
-| File | Scope |
-|---|---|
-| `practices/engineering-principles.md` | **Governing** — landmines, receipts, tripwires, simple and obvious design |
-| `practices/type-driven-design.md` | **Primary** — type signatures, explicit errors, immutability |
-| `practices/architecture-deepening.md` | Module depth, seams, dependency categories (used by deepen) |
-| `practices/testing-infrastructure.md` | The 8 testing layers, gating posture, kill ratio (used by drill) |
-| `practices/_common.md` | Universal — naming, git, errors, testing |
-| `practices/pr-review.md` | PR authoring + review etiquette (used by peep) |
-| `practices/design-docs.md` | Technical design docs — when to write one, 1–3 page shape, problem section, diagram rules, review gates, template |
-| `practices/writing.md` | Clear, concise prose — meaning-preserving deslop pass, voice, document shape, detector-check limits |
-| `practices/typescript-react.md` | TypeScript + React (Next.js, React Native, Tauri, Electron) |
-| `practices/typescript-hono.md` | Hono framework patterns |
-| `practices/python.md` | Modern Python 3.12+ with Astral tooling (uv/ruff/ty) |
-| `practices/python-fastapi.md` | FastAPI specifics (builds on python.md) |
-| `practices/effect-ts.md` + `practices/effect-*.md` | Effect-TS (service, error, schema, layer, RPC, atom, anti-patterns) |
-| `practices/rust.md` + `practices/rust-*.md` | Rust (ownership, errors, async, axum, leptos, gpui, type-state) |
-| `practices/ui-design.md` | UI quality (integrates `pbakaus/impeccable` skills plus Emil-derived design engineering) |
-| `practices/demo-recording.md` | Browser demo recordings — shot lists, resolution, camera, cursor and touch, redaction (used by walk, verify, UI previews) |
-| `practices/design-engineering.md` | Emil-derived UI polish, motion standards, animation review, gestures, performance, a11y, and animation vocabulary |
-
-## Utility Scripts
-
-`scripts/` contains deterministic helpers that commands shell out to:
-
-- `detect_stack.py` — read `package.json`/`Cargo.toml`/`pyproject.toml`/etc., output JSON with detected languages, frameworks, styling, DB, auth, testing, tooling.
-- `detect_mcp_servers.py` — list MCP servers from every agent's config (Claude Code, Codex, Grok CLI, Cursor, Gemini CLI, VS Code, Windsurf), grouped by category.
-- `sync_bruhs_block.py` — atomic writer for the `bruhs:state` and `bruhs:rules` blocks inside `CLAUDE.md` and `AGENTS.md`, with schema validation for state.
-- `read_bruhs_block.py` — read a marker block back to stdout; falls back to legacy `.claude/bruhs.json` for `--kind state` during the transition.
-- `derive_stack_rules.py` — emit stack-specific behavioral rules as markdown given state JSON on stdin.
-- `write_bruhs_config.py` *(deprecated)* — thin shim that forwards to `sync_bruhs_block.py --kind state` so existing callers don't break.
-- `validate_pr_ready.sh` — run typecheck + lint + tests for the detected stack (Node/Rust/Python/Go); used by `yeet`, `peep`, `cook`.
-- `record_demo.mjs` — record a browser demo from a shot list: device-pixel capture, human cursor or touch indicators, auto-zoom on each action, key chips, redaction; used by `walk --video`, `verify` and UI previews.
-- `walk_video.py` — check a walkthrough scene script (claims need receipts, scenes run intent → validation) and render it to a narrated, captioned MP4 with a local TTS engine and ffmpeg, HTML slides drawn in Chromium (`render_slides.mjs`) and cross-faded scenes; used by `walk --video`.
-
-## Evaluations
-
-`evals/` holds one folder per test case, in the layout `claude plugin eval`
-runs: happy paths, edge cases, adversarial phrasings, and cross-cutting
-engineering principles. The cases are plain Markdown and YAML, so any agent can
-run them, and `tests/export_evals_json.py` exports them as an agentskills.io
-`evals.json` for runners on other providers. `tests/run_script_tests.sh` covers
-the deterministic scripts and needs no model. See `evals/README.md`.
+- **Core:** engineering principles, type-driven design, architectural deepening, testing infrastructure, source-as-ground-truth, PR review, design docs, clear writing
+- **Stacks:** TypeScript + React (Next.js, React Native, Tauri, Electron), Hono, Effect-TS, Python 3.12+ (uv/ruff/ty, FastAPI), Rust (ownership, errors, async, Axum, Leptos, GPUI, type-state)
+- **UI & demos:** UI design, motion/design engineering, UI preview, browser demo recording
 
 ## Configuration
 
-Project state lives in two marker-bounded blocks inside `CLAUDE.md` **and** `AGENTS.md` (mirrored). The model reads them every session — no separate config file. Hand-written rules outside the blocks are never touched.
+Project config lives in two marker-bounded blocks mirrored across `CLAUDE.md` and `AGENTS.md`: `bruhs:state` (detected stack, tooling, integrations) and `bruhs:rules` (stack-derived rules). Hand-written rules outside those blocks are never touched. Run `/bruhs:claim` to generate or update them (migrates legacy `.claude/bruhs.json` automatically).
+
+<details>
+<summary>Example <code>CLAUDE.md</code> / <code>AGENTS.md</code> blocks</summary>
 
 ````markdown
 <!-- bruhs:state:begin v1 -->
@@ -296,7 +121,7 @@ Project state lives in two marker-bounded blocks inside `CLAUDE.md` **and** `AGE
   },
   "tooling": {
     "mcps": ["linear", "notion", "context7"],
-    "skills": ["superpowers", "feature-dev", "commit-commands", "shadcn", "vercel-react-best-practices"]
+    "skills": ["shadcn", "vercel-react-best-practices"]
   },
   "stack": {
     "structure": "single",
@@ -316,51 +141,53 @@ Project state lives in two marker-bounded blocks inside `CLAUDE.md` **and** `AGE
 
 #### Next.js (App Router)
 - Server Components by default. Add `'use client'` only when you need state, effects, or browser APIs.
-- ...
 <!-- bruhs:rules:end -->
 ````
 
-`/bruhs:claim` writes both blocks for you by running `scripts/detect_stack.py`, `scripts/detect_mcp_servers.py`, and `scripts/derive_stack_rules.py`. Legacy `.claude/bruhs.json` files are auto-migrated (with a delete prompt).
+</details>
 
-**Universal behavioral rules** (the kind that map to *your* failure modes) should be hand-written by you, **outside** the bruhs blocks. The plugin only manages stack-derived rules.
+## Dependencies
 
-## Linear MCP Setup
+| Tool | Required for | Notes |
+|---|---|---|
+| [GitHub CLI (`gh`)](https://cli.github.com/) | `yeet`, `walk`, `land`, `peep` | Authenticate with `gh auth login` |
+| Linear MCP *(optional)* | Ticket lifecycle in `spawn`, `cook`, `yeet`, `peep` | Git-only mode works without it |
+| tldraw MCP *(optional)* | `doodle` | [bruhs-dev/tldraw-mcp](https://github.com/bruhs-dev/tldraw-mcp) or `bassimeledath/tldraw-render` |
+| Playwright + Chromium *(optional)* | `walk --video`, `swipe`, browser demos | Project Playwright works, or `npm i -g playwright && npx playwright install chromium` |
+| `ffmpeg` (with `libass`) + `piper` *(optional)* | `walk --video` | `piper-tts` for local voice; falls back to macOS `say`, `espeak-ng`, or captions only |
 
-Linear integration is optional but enables full ticket management. Uses `mcp-server-linear` with multi-workspace support.
+<details>
+<summary>Linear MCP setup (single & multi-workspace)</summary>
 
-### Quick Setup (Single Workspace)
+1. Create a personal API key in Linear (**Settings → API → Personal API Keys**).
+2. Add one server entry per workspace to `~/.claude.json` (or your agent's MCP config):
 
-1. **Get your Linear API key:** Linear → Settings → API → Personal API Keys → "Create key".
-2. **Add to `~/.claude.json`:**
-   ```json
-   {
-     "mcpServers": {
-       "linear-myworkspace": {
-         "type": "stdio",
-         "command": "npx",
-         "args": ["-y", "mcp-server-linear"],
-         "env": { "LINEAR_ACCESS_TOKEN": "lin_api_xxx" }
-       }
-     }
-   }
-   ```
-3. Restart your AI coding agent.
+```json
+{
+  "mcpServers": {
+    "linear-myworkspace": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "mcp-server-linear"],
+      "env": { "LINEAR_ACCESS_TOKEN": "lin_api_xxx" }
+    }
+  }
+}
+```
 
-### Multi-Workspace
+3. Restart your agent and run `/bruhs:claim` to bind the workspace (`integrations.linear.mcpServer`) to the project.
 
-Add one entry per workspace with a unique name (e.g. `linear-perdix`, `linear-sonner`). Each project's `bruhs:state` block selects which workspace via `integrations.linear.mcpServer`.
+</details>
 
-**Tool naming convention:** `mcp__<server-name>__linear_<method>` — e.g. `mcp__linear-sonner__linear_create_issue`.
+## Repository layout
 
-Run `/mcp` (or your agent's equivalent) to verify connected servers.
-
-## Other Dependencies
-
-- **GitHub CLI (`gh`)** — required for PR creation. Authenticate with `gh auth login`.
-- **tldraw MCP** (optional) — required for `/bruhs:doodle`. See the command docs for install hints.
-- **Playwright + Chromium** (optional) — for `scripts/record_demo.mjs` demo recordings and the HTML slides in `/bruhs:walk --video` (libass slides are the fallback). The project's own Playwright works, or `npm i -g playwright && npx playwright install chromium`.
-- **ffmpeg with libass** (optional) — required for `/bruhs:walk --video` and demo recordings. Homebrew's and Debian's builds include libass.
-- **piper** (optional) — the local voice for `/bruhs:walk --video`: `uv tool install piper-tts`, plus one voice in `~/.local/share/bruhs/voices/`. Without it, narration falls back to macOS `say`, then espeak-ng, then captions only.
+```
+.claude-plugin/   Plugin and marketplace manifests
+skills/bruhs/     Self-contained Agent Skill (SKILL.md, commands/, practices/, scripts/, references/)
+evals/            Model-in-the-loop eval cases (see evals/README.md)
+bench/            Benchmark harness and tasks (see bench/README.md)
+tests/            Deterministic script tests (bash tests/run_script_tests.sh)
+```
 
 ## License
 
